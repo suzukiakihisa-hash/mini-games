@@ -58,4 +58,14 @@
     <path d="m190 85-14-4-6 1m14 14-8-7-5-1" fill="none" stroke="#52655d" stroke-width="3"/>
     <path d="M151 12q-45 29-27 67l13 20m-14-27 3 14 7-12" fill="none" stroke="#edf3df" stroke-width="3"/>
   </symbol>
+  <symbol id="water-7" viewBox="0 0 300 108">
+    <rect width="300" height="108" fill="#87c8db"/>
+    <path d="M0 42H300V108H0" fill="#b5d697"/>
+    <path d="M0 50H300M35 52L81 104M145 49V106M245 51L199 105" stroke="#f3e3bd" stroke-width="14"/>
+    <path d="M0 42H300" stroke="#466773" stroke-width="3"/>
+    <path d="M44 20h52m53 3h22m31-10h33" stroke="#c9f3fa" stroke-linecap="round" stroke-width="3"/>
+    <path d="M250 96h43Q288 60 262 58q12 17-12 38" fill="#f7fcf5" stroke="#528698" stroke-width="2"/>
+    <path d="M260 91h29m-23-6h21m-17-6h14" stroke="#82bbce" stroke-width="3"/>
+    <g fill="#548e63"><circle cx="23" cy="74" r="9"/><circle cx="37" cy="88" r="8"/><circle cx="170" cy="86" r="11"/><circle cx="190" cy="73" r="6"/></g>
+  </symbol>
 </svg>

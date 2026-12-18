@@ -37,6 +37,24 @@ button{font:inherit;min-height:48px;border:0;border-radius:18px;padding:10px 14p
 #cast-target:active .cast-frame{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){#signal.bite,#signal.hook,#signal.caught,#catch.caught{animation:none}#load span{transition:none}}
 
+/* The compass and fish pin never consume a touch. A drag can start anywhere. */
+#walk-pad{display:none}
+#shell[data-promenade=true][data-can-prepare=false] #walk-pad{display:grid;place-items:center;position:absolute;pointer-events:none;z-index:2;right:5%;bottom:calc(var(--bottom) + 3.2%);width:clamp(79px,24%,116px);aspect-ratio:1;border-radius:50%;background:#062a4bca;border:1.7px solid #e0efff;box-shadow:0 4px 12px #14263b52,inset 0 1px 8px #2b6a92}
+#walk-pad svg{position:absolute;inset:0;width:100%}
+#walk-pad i{width:44%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#9becff,#4aa2fa 65%,#276fd1);box-shadow:0 4px 6px #001c39ae,inset 0 2px 2px #ffffff96;transform:translate(var(--wx,0),var(--wy,0))}
+#shell[data-promenade=true] #first-step{width:37px;height:37px;border-radius:50% 50% 50% 4px;background:linear-gradient(135deg,#ffdb55,#f99603);transform:translate(-50%,-95%) rotate(-45deg);box-shadow:0 2px 6px #92542c66;border:2px solid #fff}
+#shell[data-promenade=true] #first-step span{display:none}
+#shell[data-promenade=true] #first-step:before{content:"";position:absolute;inset:0;transform:rotate(45deg);background:center/86% no-repeat url("data:image/svg+xml,%3Csvg viewBox='0 0 32 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 5L9 10Q21 -1 31 12Q21 25 9 14L1 19Z' fill='white'/%3E%3Ccircle cx='24' cy='11' r='1.8' fill='%23f29612'/%3E%3C/svg%3E")}
+#shell[data-promenade=true] #first-step:after{inset:41px auto auto -24px;width:17px;height:17px;border-radius:0;border:solid #ffdf66;border-width:4px 4px 0 0;box-shadow:3px -3px 0 -2px #63391e55;animation:none}
+#shell[data-region="0"]:is([data-phase=Explore],[data-phase=Waiting],[data-phase=Nibble],[data-phase=Preparing],[data-phase=Aim]) #hint-row.guide-speech{display:flex;align-items:center;gap:9px;padding:4px 14px 4px 5px;width:fit-content;max-width:100%;border:1px solid #b8d6ed99;border-radius:22px;color:white;background:#062947eb;box-shadow:0 2px 8px #0d294333;text-shadow:none;visibility:visible}
+#shell[data-region="0"] .guide-speech .guide-portrait{width:32px;height:32px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px #ffcf62;overflow:hidden}
+#shell[data-region="0"] .guide-speech .guide-portrait img{transform:scale(1.25);transform-origin:50% 28%}
+#shell[data-region="0"] .guide-speech :is(.speaker,.guide-portrait i){display:none}
+#shell[data-region="0"] #hint-row.guide-speech #hint{font-size:clamp(13px,3.7vw,16px)}
+#shell:has(#drawer:not([hidden])) #walk-pad{visibility:hidden}
+#shell[data-region="0"]::before{background:linear-gradient(#10356166,transparent)}
+
+
 @media(min-width:700px) and (max-height:560px){#prep{left:20px;transform:none;width:330px}}
 
 #shell[data-phase=Explore] #hint{white-space:pre-line}
@@ -301,7 +319,7 @@ button{font-weight:650}
   radial-gradient(circle at 50% 17%,#fff0ba 0 8%,#ffc15c 9% 15%,#70492b 16% 18%,transparent 19%),
   radial-gradient(circle at 50% 50%,#e8f4dc 0 9%,#628886 10% 15%,#223d42 16% 18%,transparent 19%),
   linear-gradient(#8ab2aa,#d8e5ca) center 34% / 13% 34% no-repeat;
- transform:rotate(var(--reel-angle,35deg));pointer-events:none;
+ transform:rotate(var(--reel-angle,125deg));pointer-events:none;
 }
 #shell[data-phase=Reeling] #primary.reeling::after{
  content:'';position:absolute;inset:8%;width:auto;height:auto;transform:none;border-radius:50%;
@@ -330,7 +348,7 @@ button{font-weight:650}
 #fish-cue :is(.cue-wind,.cue-stop){display:none}
 #fish-cue[data-beat=wind] .cue-wind,#fish-cue:is([data-beat=stop],[data-beat=danger]) .cue-stop{display:block}
 .crank-arm{transform-origin:13px 13px;animation:turn-handle 1.6s linear infinite}
-@keyframes turn-handle{to{transform:rotate(360deg)}}
+@keyframes turn-handle{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 #fish-cue[data-beat=danger] .cue-stop{transform-origin:center;animation:brace 1s ease-in-out infinite alternate}
 @keyframes brace{to{transform:scale(.86)}}
 #water-cue{position:absolute;z-index:2;pointer-events:none;left:clamp(50px,var(--water-x),calc(100% - 50px));

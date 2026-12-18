@@ -1,0 +1,122 @@
+/* Honmoku. Leave the lower left-hand corner free for the book. */
+#shell:is([data-region="0"],[data-region="7"]):is([data-phase=Preparing],[data-phase=Aim]) #panel {
+  grid-template-columns:76px minmax(58px,.7fr) minmax(112px,1.3fr);
+  gap:8px;
+  padding-bottom:calc(var(--bottom) + 12px);
+}
+#shell:is([data-region="0"],[data-region="7"]):is([data-phase=Preparing],[data-phase=Aim]) #explore-again {
+  grid-column:2; grid-row:2; justify-self:end;
+  width:min(100%,130px); height:48px; font-weight:700; font-size:14px;
+}
+#shell:is([data-region="0"],[data-region="7"]):is([data-phase=Preparing],[data-phase=Aim]) #primary {
+  grid-column:3; grid-row:2; justify-self:stretch;
+  width:100%; height:48px; font-size:clamp(15px,4.4vw,18px);
+  background:var(--action); color:#243038;
+  box-shadow:0 3px 0 #8a5526,0 5px 16px #082f3b42;
+}
+#shell:is([data-region="0"],[data-region="7"]):is([data-phase=Preparing],[data-phase=Aim]) #primary:disabled {
+  background:#315864; color:#fff8e6; box-shadow:none;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #primary::before { display:none }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] #primary::before { --cell:0%; width:28px; height:28px; flex-basis:28px }
+#shell:is([data-region="0"],[data-region="7"]):is([data-phase=Preparing],[data-phase=Aim]) #hint-row.guide-speech {
+  max-width:min(100%,440px); margin-top:5px;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #prep {
+  grid-row:1; grid-template-columns:minmax(0,1fr) 58px; gap:6px;
+  padding:8px; width:min(100%,560px);
+  box-shadow:0 3px 12px #112b3530;
+}
+#rig-picker {
+  display:grid; grid-template-columns:48px minmax(0,1fr) 48px; align-items:center;
+  background:#e3efe9; border-radius:12px; min-width:0;
+  touch-action:none; user-select:none; -webkit-user-select:none;
+}
+#rig-picker button { padding:0; background:transparent; display:grid; place-items:center }
+#rig-picker button::before {
+  content:""; width:9px; height:9px; border:solid currentColor; border-width:2px 2px 0 0;
+  transform:rotate(45deg); border-radius:1px;
+}
+#rig-picker #rig-prev::before { transform:rotate(-135deg) }
+#rig-picker button:active { background:#c1ded6 }
+#rig-choice { text-align:center; pointer-events:none; line-height:1.3 }
+#rig-choice small { display:block; font-size:11px; font-weight:600; color:#35655e; white-space:nowrap }
+#rig-choice strong { display:block; font-size:clamp(12px,3.65vw,16px); font-weight:800; text-wrap:balance }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #prep-spot { display:none }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] :is(#outfit-shortcut,#depth-help) {
+  grid-column:2; min-height:48px; padding:2px; font-size:13px; border:1px solid #bed2cc;
+  background:#fffdf5; text-decoration:none; border-radius:12px; font-weight:700; color:#245567;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths { grid-column:1; grid-row:2; gap:4px }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths button {
+  position:relative; display:grid; place-items:center;
+  min-height:48px; font-size:clamp(11px,3.5vw,14px); font-weight:750; padding:4px 1px;
+  white-space:nowrap; line-height:1.1;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths button::before { width:18px }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths [aria-pressed=true]::after {
+  content:""; position:absolute; top:6px; right:7px; width:9px; height:5px;
+  border:solid #ffdc80; border-width:0 0 2px 2px; transform:rotate(-45deg);
+}
+#rig-aim {
+  display:flex; align-items:center; gap:8px; grid-column:1/-1; grid-row:1;
+  width:min(100%,520px); justify-self:center; min-height:54px;
+  background:#173d48ef; border:1px solid #cde3de99; border-radius:17px;
+  padding:0 14px; color:#fffaf0; font-size:13px; font-weight:750; touch-action:none;
+}
+#rig-heading { width:7em; text-align:center }
+#rig-side {
+  flex:1; min-width:0; height:48px; margin:0;
+  appearance:none; -webkit-appearance:none; touch-action:none; cursor:ew-resize;
+  background:linear-gradient(#fcfaf0,#fcfaf0) center / 2px 22px no-repeat,
+    linear-gradient(#bbd7d3,#bbd7d3) center / 100% 4px no-repeat;
+}
+#rig-side::-webkit-slider-thumb {
+  appearance:none; -webkit-appearance:none; width:36px; height:36px;
+  box-shadow:0 2px 5px #09252866; border:3px solid #fff3d8; border-radius:50%;
+  background:radial-gradient(circle at center, #204653 0 4px, var(--action) 4.5px);
+}
+#rig-side::-moz-range-thumb {
+  width:30px; height:30px; border:3px solid #fff3d8; border-radius:50%;
+  background:radial-gradient(circle at center, #204653 0 4px, var(--action) 4.5px);
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] #cast-depth { display:none }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-tag {
+  font-size:11px; background:#193f4edb; border-color:#fffbe4ab; color:#fffbe4;
+  top:calc(100% - 2px); bottom:auto; padding:3px 7px; right:50%; transform:translateX(50%); border-radius:12px;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-tag svg,
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-tag::after { display:none }
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-frame {
+  border:1.5px dashed #fff1b9cf; box-shadow:none;
+}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-frame::after { display:none }
+#rig-mark,#rig-feet {
+  pointer-events:none; position:absolute; z-index:2; transform:translate(-50%,-50%);
+  border-radius:50%;
+}
+#rig-feet {
+  width:clamp(56px,18vw,96px); height:clamp(18px,6vw,32px); border:3px solid #ffde80;
+  box-shadow:0 0 0 1px #1b5458a3, inset 0 0 0 1px #1b5458a3;
+}
+#rig-mark {
+  width:28px; height:15px; border:2px solid var(--action);
+  box-shadow:0 0 0 1px #193536cc; background:#103f4c70;
+}
+#rig-mark.in-reach { border-color:#f9fff2 }
+#rig-mark i {
+  width:9px; height:19px; border-radius:60%; border:1px solid #18363f;
+  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(#ef6242 48%,#fffdf4 48%);
+}
+@media (max-width:359px) {
+  #shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #prep { grid-template-columns:minmax(0,1fr) 50px; padding:6px }
+  #shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths button { font-size:11px; letter-spacing:-.04em }
+}
+
+#city-look{position:absolute;z-index:12;right:calc(12px + env(safe-area-inset-right));bottom:calc(31% + env(safe-area-inset-bottom));min-height:44px;padding:7px 16px;border:1px solid #e8fcff;border-radius:26px;background:#073655df;color:#fff;font-size:15px;font-weight:700;box-shadow:0 2px 8px #022b4540}
+#city-look[aria-pressed=true]{bottom:calc(22px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);min-width:172px}
+#shell[data-city=true] :is(#menu,#travel,#travel-open,#panel,#walk-stick,#walk-pad,#walk-target,#rig-feet,#first-step,#hint-row,#walk-direction,#walk-hint){display:none!important}
+#shell[data-region="7"] :is(#rig-prev,#rig-next){visibility:hidden}
+#city-credit{font-size:.88em;line-height:1.55}
+#destinations #region-7{background:linear-gradient(115deg,#e0f5ea,#dbedf7);color:#134431}

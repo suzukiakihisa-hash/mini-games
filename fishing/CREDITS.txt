@@ -1,5 +1,11 @@
 ぼくのつり旅 — Unity 海の試作 / 素材の出典
-確認日: 2026-10-16
+確認日: 2026-10-16（みなとみらいの建物を2026-12-18に追加）
+
+みなとみらい・建物の出典　横浜市「3D都市モデル（Project PLATEAU）横浜市（2024年度）」
+https://www.geospatial.jp/ckan/dataset/plateau-14100-yokohama-shi-2024
+CityGML（v4）の一部を抽出し、軽量化、縮尺・地面高さの調整、外壁の着色・窓の追加を行いました。
+臨港パークの護岸や園路、橋、観覧車などはゲーム用に再構成したものです。
+現地の利用案内　https://www.pacifico.co.jp/faq
 
 Adult guide and archived character versions: Snow Rig (CC) Blender Foundation | studio.blender.org
 Snow v4, supplied as snow_v4.2.blend; Blender Studio, publisher Demeter Dzadik.

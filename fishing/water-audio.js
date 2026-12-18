@@ -5,7 +5,7 @@ const FishingWaterAudio=(()=>{
   const fightClips=new Map([['wind','turn'],['stop','brake'],['danger','alarm']]);
   // Brief silent PCM for arming reusable media elements inside the actual input event.
   const silence='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQQAAAAAAAAA';
-  const musicName=region=>region>=5?'offshore':region===4?'lake':region===3?'river':'harbor';
+  const musicName=region=>(region===5||region===6)?'offshore':region===4?'lake':region===3?'river':'harbor';
   function attach(win,doc){
     let context, state, away=false, speaking=false, primed=false, previewPending=false, previewUntil=0;
     let fallback=false, lastPhase='', output, lastEase=-Infinity, lastCue='', warnedRun=false;

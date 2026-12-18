@@ -79,10 +79,10 @@ globalThis.FishingNotebookUI={
       button.setAttribute('aria-pressed',String(value.region===i));
       const action=value.region===i?'いまここ':locked?(i===5?'3種・2か所':'相模湾で1匹'):value.canTravel?'行く ›':'';
       button.textContent=r?.name||'';button.dataset.action=action;
-      const featured=['コノシロ','シロギス','クロダイ','オイカワ','ワカサギ','カツオ','シイラ'];
+      const featured=['コノシロ','シロギス','クロダイ','オイカワ','ワカサギ','カツオ','シイラ','マサバ'];
       if(r&&FishingOutfit.catalog.length){
         const destination=document.createElement('span'),special=document.createElement('small');
-        destination.textContent=r.name;special.textContent=featured[i];destination.append(special);button.replaceChildren(destination);
+        destination.textContent=i===0?'横浜・本牧':r.name;special.textContent=featured[i];destination.append(special);button.replaceChildren(destination);
       }
       const label=r?r.name+' · '+(value.region===i?'いまここ':locked?action:'ここへ行く'):'';
       button.setAttribute('aria-label',label);
@@ -170,9 +170,9 @@ globalThis.FishingOutfit={
     if(key===this.viewKey)return;this.viewKey=key;
     this.renderOutings(v,$);
     const own=(item)=>!!((v.purchases||0)&item), always=()=>true;
-    const sea=v.region>=5?2:v.region>=3?1:0;
+    const sea=v.region===7?0:v.region>=5?2:v.region>=3?1:0;
     this.options($('outfit-rod'),this.rods,v.gearRod||0,i=>i===0||own(i===1?1:2));
-    const baits=this.baits[sea].slice();
+    const baits=this.baits[sea].slice(0,v.region===7?1:undefined);
     if(v.region===1&&own(16))baits[1]='イソメ・砂地のキス針';
     if(v.region===4&&own(32))baits[1]='紅サシ・湖の小針';
     this.options($('outfit-bait'),baits,v.bait||0,i=>i!==2||own(8));
@@ -230,8 +230,8 @@ globalThis.FishingOutfit={
       heading.textContent=f.name+(caught(f.id)&&recordText?'　自己ベスト '+recordText:count?'　ここではまだ':'　まだ見ぬ魚');
       if(caught(f.id)&&this.masterCaught(record,master))heading.textContent+=' ★ヌシ級';
       const entryArea=area>=0?area:regions.find(r=>f.areas&(1<<r.id))?.id||0;
-      const water=entryArea>=5?2:entryArea>=3?1:0;
-      const bait=this.baits[water].filter((_,i)=>f.baits&(1<<i)).join('・');
+      const water=entryArea===7?0:entryArea>=5?2:entryArea>=3?1:0;
+      const bait=this.baits[water].slice(0,entryArea===7?1:undefined).filter((_,i)=>f.baits&(1<<i)).join('・');
       const weather=f.rarity>=2?'　'+this.seasons.filter((_,i)=>f.seasons&(1<<i)).join('・')+'の'+this.hours.filter((_,i)=>f.hours&(1<<i)).join('・')+'。':'';
       const locations=area<0?this.habitat(f,regions)+'。':'';
       p.textContent=locations+(f.habitat||'')+weather+'　えさは '+bait+'。'+(count?' '+f.fact+' '+f.food:'');

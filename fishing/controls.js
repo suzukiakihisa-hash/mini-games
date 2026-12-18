@@ -10,7 +10,12 @@ globalThis.FishingControls = {
       const age=(window.performance.now()-event.timeStamp)/1000;
       if(age>=0&&age<60)send('ReelInputDelay',String(age));
     }
-    const locked=()=>background||menu||!state||state.paused;
+    const inactive=()=>background||menu||!state||state.paused;
+    // After saving, the next panel occupies the same area as the three choices.
+    // Ignore a second tap there without blocking a retry on a failed save.
+    const nowMs=()=>window.performance?.now?.()??Date.now();
+    let resultReadyAt=0;
+    const locked=()=>inactive()||(state.phase==='AfterCatch'&&nowMs()<resultReadyAt);
     let depthTimer=null,depthChecked=false;
     function clearDepthTimer(){
       if(depthTimer!==null)window.clearTimeout(depthTimer);
@@ -25,73 +30,159 @@ globalThis.FishingControls = {
         if(waiting()){depthChecked=true;send('CheckBaitDepth');}
       },5200);
     }
-    function rod(value){if(!Number.isFinite(value))return;value=Math.max(-1,Math.min(1,value));if(Math.abs(value-lastRod)<.02)return;lastRod=value;ui.primary.style?.setProperty('--rod',String(value));send('RodInput',String(value));}
-    function stopMove(){if(movePointer===null&&moveKeys.size===0)return;const id=movePointer,target=moveTarget;movePointer=null;moveTarget=moveOrigin=null;moveKeys.clear();if(typeof id==='number'&&target?.hasPointerCapture?.(id))target.releasePointerCapture(id);lastMove='';send('MoveInput','0,0');}
-    let pressTarget=null,pressSent=false,reelPoint=null,reelTimer=null,winding=false,reelAngle=35,decisionPress=null;
+    function rod(value,event){
+      if(!Number.isFinite(value))return;
+      value=Math.max(-1,Math.min(1,value));if(Math.abs(value-lastRod)<.02)return;
+      lastRod=value;ui.primary.style?.setProperty('--rod',String(value));
+      stampReel(event);send('RodInput',String(value));
+    }
+    function stopMove(){
+    const pad=ui.pad;
+    pad?.style?.removeProperty?.('--wx');pad?.style?.removeProperty?.('--wy');if(movePointer===null&&moveKeys.size===0)return;const id=movePointer,target=moveTarget;movePointer=null;moveTarget=moveOrigin=null;moveKeys.clear();if(typeof id==='number'&&target?.hasPointerCapture?.(id))target.releasePointerCapture(id);lastMove='';send('MoveInput','0,0');}
+    let pressTarget=null,pressSent=false,reelPoint=null,reelTimer=null,winding=false,reelAngle=125,decisionPress=null;
+    let steerDistance=0,tempo=1,sentTempo=null,sentAt=0,reelDeadline=null;
+    // Only an input that begins on the real bite may strike. Consume the full
+    // contact, including its release, before the reel can receive a stroke.
+    const strikeMs=420, tapRadius=16, flickRise=20;
+    let strike=null;
+    function strikeMotion(event){
+      const dx=(event.clientX??0)-strike.x, up=strike.y-(event.clientY??0);
+      strike.travel=Math.max(strike.travel,Math.hypot(dx,up));
+      if(up>=flickRise && up>Math.abs(dx)*1.15)strike.flick=true;
+    }
     const motionPauseMs=260;
-    function stopWinding(event){
+    const cueHandle=document.querySelector?.('#fish-cue .crank-arm');
+    // An assisted brake remains latched until the next wind cue and a new touch.
+    const manualStrokeBlocked=()=>state.autoReel||(state.safetyStop&&state.fightCue!=='wind');
+    function stopWinding(event,voluntary){
       if(reelTimer!==null)window.clearTimeout(reelTimer);
-      reelTimer=null;
+      reelTimer=null;reelDeadline=null;steerDistance=0;sentTempo=null;
       if(!winding)return;
       winding=false;pressSent=false;lastRod=0;
+      ui.primary.style?.setProperty('--rod','0');
       ui.primary.classList.remove('winding');
-      stampReel(event);send('PrimaryUp');
+      cueHandle?.classList.remove('winding');
+      // Only an intentional lift or a still thumb earns practice credit.
+      stampReel(event);send(voluntary&&!document.hidden&&!inactive()?'PrimaryUp':'CancelReelInput');
     }
-    function turnReel(degrees,event){
+    function expireWinding(time){
+      // A queued move may run ahead of its idle timer on a busy main thread.
+      if(winding&&reelDeadline!==null&&time>=reelDeadline)
+        stopWinding({timeStamp:reelDeadline},true);
+    }
+    function turnReel(degrees,event,elapsed){
+      // Pointer packets already checked every sample, including long continuous arcs.
+      if(elapsed===undefined)expireWinding(event.timeStamp);
+      if(locked()||state.phase!=='Reeling'||manualStrokeBlocked())return;
       reelAngle=(reelAngle+degrees)%360;
       ui.primary.style?.setProperty('--reel-angle',reelAngle.toFixed(1)+'deg');
+      // The miniature handle in the fish cue stays visible above the thumb.
+      cueHandle?.style.setProperty('--reel-angle',reelAngle.toFixed(1)+'deg');
       if(reelTimer!==null)window.clearTimeout(reelTimer);
       const now=window.performance?.now();
-      // Input can be delivered between slow Unity frames. Date the stop at the last movement.
-      reelTimer=window.setTimeout(()=>stopWinding(Number.isFinite(now)?{timeStamp:now+motionPauseMs}:null),motionPauseMs);
-      if(winding)return;
-      winding=true;ui.primary.classList.add('winding');stampReel(event);send('PrimaryDown');
+      // Queued input has already spent part of its quiet period waiting for the main thread.
+      const age=now-event.timeStamp,delay=age>=0&&age<60000?age:0;
+      reelDeadline=Number.isFinite(event.timeStamp)?event.timeStamp+motionPauseMs:null;
+      const end=Number.isFinite(now)?{timeStamp:now-delay+motionPauseMs}:null;
+      reelTimer=window.setTimeout(()=>stopWinding(end,true),Math.max(0,motionPauseMs-delay));
+      if(!winding){
+        winding=true;ui.primary.classList.add('winding');cueHandle?.classList.add('winding');
+        stampReel(event);send('PrimaryDown');
+        if(!winding)return; // A synchronous safety report can have released the stroke.
+      }
+      // A button press uses the normal speed set by PrimaryDown. Only physical
+      // motion provides tempo. Never turn faster hand motion into extra catch credit.
+      if(!(elapsed>0&&elapsed<=motionPauseMs))return;
+      const measured=Math.max(.55,Math.min(1.24,degrees*1000/(360*elapsed)));
+      tempo=sentTempo===null?measured:tempo+(measured-tempo)*(1-Math.exp(-elapsed/65));
+      if(sentTempo!==null&&(event.timeStamp-sentAt<70||Math.abs(tempo-sentTempo)<.08))return;
+      sentTempo=Math.round(tempo*100)/100;sentAt=event.timeStamp;
+      stampReel(event);send('CrankTempo',String(sentTempo));
     }
     function trackReel(event){
-      const x=event.clientX,y=event.clientY;
-      if(!Number.isFinite(x)||!Number.isFinite(y))return;
       // After a stroke starts, keep it under the same thumb even if a large oval
       // crosses the upper edge of the touch area. Only actual rest eases the drag.
-      if(!reelPoint){reelPoint={x,y};return;}
-      const dx=x-reelPoint.x,dy=y-reelPoint.y,travel=Math.hypot(dx,dy);
-      if(travel<4)return;
-      reelPoint.x=x;reelPoint.y=y;
-      // Arc length also works for a small hand drawing a line, an oval, or a reverse circle.
-      turnReel(Math.min(travel,65)*2.05,event);
-      // Lean the rod only for a deliberate swipe during the short directional tell.
-      if(state.warning&&Math.abs(dx)>Math.abs(dy)*1.8&&Math.abs(dx)>12)rod(dx/48);
+      let distance=0,lastMotion=null;
+      function flushStroke(){
+        if(!distance||!reelPoint)return;
+        const elapsed=lastMotion.timeStamp-reelPoint.time;
+        reelPoint.time=lastMotion.timeStamp;
+        turnReel(Math.min(distance,65)*2.05,lastMotion,elapsed);
+        if(winding&&Math.abs(steerDistance)>12)rod(steerDistance/48,lastMotion);
+        distance=0;lastMotion=null;
+      }
+      function sample(point){
+        const x=point.clientX,y=point.clientY;
+        if(!Number.isFinite(x)||!Number.isFinite(y))return;
+        const motion=Number.isFinite(point.timeStamp)?point:event;
+        if(lastMotion&&motion.timeStamp-lastMotion.timeStamp>=motionPauseMs)flushStroke();
+        if(!lastMotion)expireWinding(motion.timeStamp);
+        if(!reelPoint)return; // A synchronous safety report may have released the pointer.
+        if(!Number.isFinite(reelPoint.x)||!Number.isFinite(reelPoint.y)){
+          reelPoint={x,y,time:motion.timeStamp};return;
+        }
+        const dx=x-reelPoint.x,dy=y-reelPoint.y,travel=Math.hypot(dx,dy);
+        if(travel<(winding||distance>0?3:4))return;
+        reelPoint.x=x;reelPoint.y=y;distance+=travel;lastMotion=motion;
+        // A deliberate lean can span multiple samples on a high-refresh display.
+        if(!state.warning||Math.abs(dx)<=Math.abs(dy)*1.8)steerDistance=0;
+        else steerDistance=(steerDistance*dx>0?steerDistance:0)+dx;
+      }
+      // A complete loop can start and end in the very same pixel between frames.
+      // Only a pause splits a packet. Preserve the last real motion's timestamp
+      // even when the browser includes a duplicate endpoint with a later time.
+      const samples=event.getCoalescedEvents?.();
+      if(samples)for(const point of samples)sample(point);
+      sample(event);
+      flushStroke();
     }
-    function release(event){
+    function release(event,voluntary=false){
       clearCastTap();stopMove();
-      reelPoint=null;decisionPress=null;
+      reelPoint=null;decisionPress=null;strike=null;
       if(active!==null){
         const id=active,target=pressTarget;
         active=null;pressTarget=null;
         if(pressSent&&!winding){pressSent=false;stampReel(event);send('PrimaryUp');}
         if(typeof id==='number'&&target?.hasPointerCapture?.(id))target.releasePointerCapture(id);
       }
-      stopWinding(event);
+      stopWinding(event,voluntary);
+      ui.primary.classList.remove('reel-touch');
       lastRod=0;ui.primary.style?.setProperty('--rod','0');ui.primary.classList.remove('pressed');
     }
     const sinkingFloat=()=>state?.phase==='Nibble' && !!state.strikeReady;
     const workingWater=()=>state?.phase==='Waiting' && !!state.waterAction;
-    function sync(){if(!state)return;ui.primary.disabled=locked()||!!state.walking||(state.manualWalking&&state.phase==='Explore'&&!state.canPrepare)||(!workingWater()&&!sinkingFloat()&&['Casting','Waiting','Nibble','Landing','Measuring','Catch'].includes(state.phase));}
+    function sync(){if(!state)return;ui.primary.disabled=inactive()||!!state.walking||(state.manualWalking&&state.phase==='Explore'&&!state.canPrepare)||(!workingWater()&&!sinkingFloat()&&['Casting','Waiting','Nibble','Landing','Measuring','Catch'].includes(state.phase));}
     function bindRodSurface(target){
       on(target,'pointerdown',event=>{
         if(target===ui.canvas&&!workingWater()&&!sinkingFloat()&&!['Bite','Reeling'].includes(state?.phase))return;
         if(!started||locked()||ui.primary.disabled||active!==null||movePointer!==null||moveKeys.size>0||event.isPrimary===false||(event.pointerType==='mouse'&&event.button!==0))return;
+        if(state.phase==='Reeling'&&manualStrokeBlocked())return;
         event.preventDefault();active=event.pointerId;pressTarget=target;lastRod=0;
-        reelPoint={x:event.clientX,y:event.clientY};
+        reelPoint={x:event.clientX,y:event.clientY,time:event.timeStamp};
         target.setPointerCapture?.(active);
-        if(state.phase==='Reeling')return;
+        if(state.phase==='Reeling'){ui.primary.classList.add('reel-touch');return;}
+        if(state.phase==='Bite'||sinkingFloat()){
+          strike={x:event.clientX??0,y:event.clientY??0,start:event.timeStamp??Date.now(),travel:0,flick:false};
+          ui.primary.classList.add('pressed');return;
+        }
         pressSent=true;ui.primary.classList.add('pressed');stampReel(event);send('PrimaryDown');
       });
       on(target,'pointermove',event=>{
-        if(pressTarget!==target||event.pointerId!==active||state?.phase!=='Reeling'||locked())return;
+        if(pressTarget!==target||event.pointerId!==active||locked())return;
+        if(strike){event.preventDefault();strikeMotion(event);return;}
+        if(state?.phase!=='Reeling'||state.autoReel)return;
         event.preventDefault();trackReel(event);
       });
       for(const name of ['pointerup','pointercancel','lostpointercapture'])on(target,name,event=>{
-        if(pressTarget===target&&event.pointerId===active)release(event);
+        if(pressTarget!==target||event.pointerId!==active)return;
+        let hook=false;
+        if(name==='pointerup' && strike && !locked() && (state.phase==='Bite'||sinkingFloat())){
+          strikeMotion(event);
+          hook=(event.timeStamp??Date.now())-strike.start<=strikeMs &&
+               (strike.flick || strike.travel<=tapRadius);
+        }
+        release(event,name==='pointerup');
+        if(hook){stampReel(event);send('PrimaryDown');send('PrimaryUp');}
       });
     }
     bindRodSurface(ui.primary);
@@ -100,13 +191,14 @@ globalThis.FishingControls = {
       if(!state||background||menu)return;
       if(!started){started=true;send('StartGame');return;}
       if(event.detail===0&&!locked()&&!ui.primary.disabled){
-        if(state.phase==='Reeling')turnReel(70,event);
+        if(state.phase==='Reeling'){if(!manualStrokeBlocked()&&active===null)turnReel(70,event);}
         else {send('PrimaryDown');send('PrimaryUp');}
       }
     });
     on(ui.primary,'keydown',event=>{
       if(!started||locked()||ui.primary.disabled||!['Space','Enter'].includes(event.code))return;
       event.preventDefault();if(event.repeat||active!==null)return;
+      if(state.phase==='Reeling'&&manualStrokeBlocked())return;
       active='keyboard';
       if(state.phase==='Reeling')turnReel(70,event);
       else {pressSent=true;stampReel(event);send('PrimaryDown');}
@@ -116,8 +208,8 @@ globalThis.FishingControls = {
       event.preventDefault();
       if(winding){active=null;}else release(event);
     });
-    on(ui.primary,'keydown',event=>{if(winding&&state?.warning&&['ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();rod(event.code==='ArrowLeft'?-1:1);}});
-    on(ui.primary,'keyup',event=>{if(winding&&['ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();rod(0);}});
+    on(ui.primary,'keydown',event=>{if(winding&&state?.warning&&['ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();rod(event.code==='ArrowLeft'?-1:1,event);}});
+    on(ui.primary,'keyup',event=>{if(winding&&['ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();rod(0,event);}});
     // Only a short, uninterrupted tap which started on the water view can cast.
     let castTap=null;
     const recentSchool=[];
@@ -176,10 +268,30 @@ globalThis.FishingControls = {
     }
     function page(index){ui.tabs?.forEach((b,j)=>b.setAttribute('aria-selected',String(index===j)));ui.pages?.forEach((p,j)=>p.hidden=index!==j);ui.drawer.scrollTop=0;}
     on(ui.menu,'click',()=>{if(!started||background)return;release();menu=!menu;ui.drawer.hidden=!menu;const catchBook=menu&&['Catch','AfterCatch','TripEnd'].includes(state?.phase)&&!!state?.selectedCatchId;if(catchBook)page(1);else if(menu&&state?.phase==='Explore'&&state?.manualWalking)page(2);send(menu?(catchBook?'OpenCatchBook':'OpenMenu'):'CloseMenu');ui.menu.setAttribute('aria-expanded',String(menu));sync();});
-    if(ui.autoReel)on(ui.autoReel,'click',()=>{
-      if(locked()||state.phase!=='Reeling')return;
-      release();send('ToggleAutoReel');
-    });
+    if(ui.autoReel){
+      // Some touch browsers suppress the click after a flick. Accept a fresh
+      // tap on release, leaving keyboard and mouse activation to click.
+      let tap=null;
+      function modes(){
+        if(locked()||state.phase!=='Reeling')return;
+        release();
+        if(ui.openModes)ui.openModes();
+        else send('ToggleAutoReel');
+      }
+      on(ui.autoReel,'pointerdown',e=>{
+        tap=e.pointerType==='touch'&&e.isPrimary!==false&&!locked()?e:null;
+      });
+      on(ui.autoReel,'pointercancel',()=>{tap=null;});
+      // Suppress the browser's synthetic click on the newly opened sheet.
+      ui.autoReel.addEventListener('touchend',preventTap,{passive:false});
+      function preventTap(e){e.preventDefault();}
+      listeners.push(()=>ui.autoReel.removeEventListener('touchend',preventTap));
+      on(ui.autoReel,'pointerup',e=>{
+        const first=tap;tap=null;
+        if(first&&first.pointerId===e.pointerId&&Math.hypot(e.clientX-first.clientX,e.clientY-first.clientY)<16)modes();
+      });
+      on(ui.autoReel,'click',e=>{if(e.pointerType!=='touch')modes();});
+    }
     if(ui.resumeFight)on(ui.resumeFight,'click',()=>{
       if(!menu||background||state?.phase!=='Reeling')return;
       menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');
@@ -189,7 +301,7 @@ globalThis.FishingControls = {
     on(ui.retrieve,'click',()=>{if(!background){menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');send('CloseMenu');send('Retrieve');sync();}});
     on(ui.export,'click',()=>send('ExportSave'));
     if(ui.walk)on(ui.walk,'click',()=>{if(!state||background||['Intro','Measuring','Catch','TripEnd'].includes(state.phase))return;release();menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');send('CloseMenu');send('BackToWalk');sync();});
-    if(ui.exploreAgain)on(ui.exploreAgain,'click',()=>{if(locked()||!['Preparing','Aim','Miss','AfterCatch'].includes(state.phase))return;release();send('BackToWalk');sync();});
+    if(ui.exploreAgain)on(ui.exploreAgain,'click',()=>{if(locked()||!['Preparing','Aim','Miss','AfterCatch'].includes(state.phase))return;release();send(state.phase==='Aim' && [0,7].includes(state.region)?'PrepareAgain':'BackToWalk');sync();});
     if(ui.help)on(ui.help,'click',()=>{if(!locked()&&state.phase==='Preparing')send('DepthHelp');});
     if(ui.castDepth)on(ui.castDepth,'change',()=>{
       const depth=ui.castDepth.value;
@@ -216,19 +328,31 @@ globalThis.FishingControls = {
       const button=ui[decision];if(!button)continue;
       on(button,'pointerdown',event=>{
         if(!locked()&&state.catchReady&&event.isPrimary!==false&&(!event.button||event.button===0))
-          decisionPress={button,id:event.pointerId};
+          decisionPress={button,id:event.pointerId,inside:false};
+      });
+      on(button,'pointerup',event=>{
+        if(decisionPress?.button!==button||decisionPress.id!==event.pointerId)return;
+        // Touch capture can report the original target even after sliding onto a different choice.
+        const box=button.getBoundingClientRect();
+        decisionPress.inside=!locked()&&state.catchReady&&
+          event.clientX>=box.left&&event.clientX<box.left+box.width&&
+          event.clientY>=box.top&&event.clientY<box.top+box.height;
       });
       on(button,'pointercancel',()=>{decisionPress=null;});
       on(button,'click',event=>{
         // A finger from the fight can lift over the new card. Each decision needs its own touch.
         const assistive=!event.pointerType&&!event.detail;
-        const fresh=decisionPress?.button===button&&(!(event.pointerId>0)||event.pointerId===decisionPress.id);
+        const fresh=decisionPress?.button===button&&decisionPress.inside&&(!(event.pointerId>0)||event.pointerId===decisionPress.id);
         decisionPress=null;
-        if(!locked()&&state.catchReady&&(assistive||fresh))send('Decide',decision);
+        if(!locked()&&state.catchReady&&(assistive||fresh)){
+          resultReadyAt=nowMs()+450;
+          send('Decide',decision);
+        }
       });
     }
     for(const [i,tab] of (ui.tabs||[]).entries())on(tab,'click',()=>{if(!menu||background)return;page(i);});
     for(const [i,button] of (ui.lessonButtons||[]).entries())on(button,'click',()=>{if(menu&&!background)send('ReadLesson',String(i));});
+    if(ui.city)on(ui.city,'click',()=>{if(!menu&&!background&&state?.region===7&&state.phase==='Explore')send('ToggleCity');});
     function travel(index){
       if(!menu||background||!state?.canTravel||state.region===index)return;
       release();menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');
@@ -245,7 +369,11 @@ globalThis.FishingControls = {
       if(!moveOrigin||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
       let x=event.clientX-moveOrigin.x,y=moveOrigin.y-event.clientY;
       const speed=Math.min(1,Math.max(0,(Math.hypot(x,y)-6)/38));
-      const basis=moveOrigin.axes;
+      const pad=ui.pad;
+    const pixels=Math.max(1,Math.hypot(x,y));
+    pad?.style?.setProperty?.('--wx',x/pixels*speed*41+'%');
+    pad?.style?.setProperty?.('--wy',-y/pixels*speed*41+'%');
+    const basis=moveOrigin.axes;
       if(basis&&basis.x*basis.w-basis.y*basis.z>.00001){
         // Aim along the painted path on the tilted ground, including at the
         // edges of a tall screen. Preserve the original screen-space push strength.
@@ -277,11 +405,24 @@ globalThis.FishingControls = {
       on(window,'keydown',event=>{if(locked()||state?.phase!=='Explore'||movePointer!==null||event.altKey||event.ctrlKey||event.metaKey||event.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName)||!directionKeys.includes(event.code))return;event.preventDefault();if(moveKeys.has(event.code))return;moveKeys.add(event.code);keys();});
       on(window,'keyup',event=>{if(!moveKeys.delete(event.code))return;if(moveKeys.size)keys();else movement(0,0);});
     }
-    const suspend=()=>{clearDepthTimer();release();background=true;send('Suspend');sync();};
+    const suspend=()=>{clearDepthTimer();release();background=true;ui.interrupt?.();send('Suspend');sync();};
     const resume=()=>{if(document.hidden)return;background=false;send('Resume');sync();};
     on(document,'visibilitychange',()=>document.hidden?suspend():resume());
     on(window,'blur',suspend);on(window,'pagehide',suspend);on(window,'focus',resume);on(window,'pageshow',resume);
     on(window,'resize',release);on(window,'orientationchange',release);
-    return {release,update(value){state=value;observeDepth();rememberSchool(value);if(state.phase!=='Aim'||state.paused)clearCastTap();if(state.phase!=='Intro')started=true;if(state.phase!=='Explore'||state.paused)stopMove();if((state.phase!=='Reeling'||state.paused)&&(active!==null||winding))release();sync();},dispose(){clearDepthTimer();release();listeners.forEach(fn=>fn());}};
+    return {release,update(value){
+      const justBraked=value.safetyStop&&!state?.safetyStop;
+      const modeChanged=state?.phase==='Reeling'&&state.reelMode!==value.reelMode;
+      if(!value.warning)steerDistance=0;
+      state=value;observeDepth();rememberSchool(value);
+      if(!state.catchReady||state.paused)decisionPress=null;
+      if(state.phase!=='Aim'||state.paused)clearCastTap();
+      if(state.phase!=='Intro')started=true;
+      if(state.phase!=='Explore'||state.paused)stopMove();
+      const keepStroke=state.phase==='Reeling'&&!strike&&!justBraked&&!modeChanged&&!manualStrokeBlocked();
+      const keepStrike=strike&&(state.phase==='Bite'||sinkingFloat());
+      if((state.paused||(!keepStroke&&!keepStrike))&&(active!==null||winding))release();
+      sync();
+    },dispose(){clearDepthTimer();release();listeners.forEach(fn=>fn());}};
   }
 };
