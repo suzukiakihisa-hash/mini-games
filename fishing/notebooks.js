@@ -92,12 +92,17 @@ globalThis.FishingProfiles = (() => {
   function loading(start){
     $('shell').inert=true;
     $('profile-pick').hidden=$('profile-form').hidden=true;
+    screen.classList.toggle('editing',false);
     $('profile-loading').hidden=false;
     $('profile-title').textContent=current.name;
     const status=$('profile-status');
     observer=new MutationObserver(()=>{
       const hint=$('hint').textContent;
-      if(/準備/.test(hint))status.textContent=hint;
+      if(/準備/.test(hint)){
+        status.textContent=hint;
+        const progress=hint.match(/(\d+)%/);
+        if(progress)$('profile-tide').style.width=Math.min(100,Number(progress[1]))+'%';
+      }
       if(/起動でき|とぎれ/.test(hint))closeScreen();
     });
     observer.observe($('hint'),{childList:true,subtree:true,characterData:true});
@@ -133,7 +138,7 @@ globalThis.FishingProfiles = (() => {
       '<h2 id="profile-title">だれの手帳で遊ぶ？</h2>'+
       '<div id="profile-pick"><div id="profile-list"></div>'+
       '<button type="button" id="profile-quick" class="log-go">すぐに はじめる</button>'+
-      '<button type="button" id="profile-new">＋ 名前をつけて手帳をつくる</button>'+
+      '<button type="button" id="profile-new">名前をつけて手帳をつくる</button>'+
       '<button type="button" id="profile-legacy">これまでの手帳をひらく</button>'+
       '<label id="render-option">画質<select id="render-quality" aria-label="画質"><option value="fine">きれい</option><option value="light">かるい</option></select></label>'+
       '<p id="profile-note">前の記録がないときは、最初から遊べるよ。</p></div>'+
@@ -142,7 +147,7 @@ globalThis.FishingProfiles = (() => {
       '<div id="profile-icons" role="group" aria-label="手帳のマーク"></div>'+
       '<button type="submit" class="log-go" id="profile-create">この手帳ではじめる</button>'+
       '<button type="button" id="profile-back">もどる</button></form>'+
-      '<div id="profile-loading" hidden><p id="profile-status" role="status">水辺を準備中…</p></div>'+
+      '<div id="profile-loading" hidden><div class="tide-track" aria-hidden="true"><i id="profile-tide"></i></div><p id="profile-status" role="status">水辺を準備中…</p></div>'+
       '<p id="profile-error" role="alert" hidden></p></div>';
     document.body.appendChild(screen);$('shell').inert=true;
     let icon=0;
@@ -212,22 +217,19 @@ globalThis.FishingProfiles = (() => {
     }catch{fail();}
   }
   function scene(){
-    return '<div class="log-sky"><strong>ぼくのつり旅</strong>'+
-      '<svg aria-hidden="true" viewBox="0 0 400 208" preserveAspectRatio="xMidYMax slice">'+
-      '<defs><linearGradient id="log-ocean" x2="0" y2="1"><stop stop-color="#70c5bb"/><stop offset="1" stop-color="#127481"/></linearGradient></defs>'+
-      '<circle cx="302" cy="64" r="35" fill="#fff4ba"/>'+
-      '<path fill="#fffbea" d="M0 64h101a22 22 0 0 0-28-10A36 36 0 0 0 7 50H0M250 76h171V51q-14-7-27 1a30 30 0 0 0-52 1q-17-4-22 14h-50Z"/>'+
-      '<path d="M0 120L42 95l23 4 43-21 67 31 33-10 40 8 22-3 45 5 23-12 62 11v28H0" fill="#88b8ad"/>'+
-      '<path fill="#548e8c" d="M0 114h18V99h12v15h24v7h20v-15h9v10h40v6h80v-6h12v6h7v-14h15v14h38v-5h32v-5h23v6h70v17H0"/>'+
-      '<g fill="none" stroke="#3b7779" stroke-width="3"><path d="M17 125V73h8v52m32 0V81h8v44M0 89h137M25 73l57 16M65 81l43 8m-17 0v21m29-21v14"/>'+
-      '<path stroke="#38666a" stroke-width="2" d="M326 19q8-3 14 4 2-8 12-10m7 20q4-2 9 3 1-5 8-6"/></g>'+
-      '<path d="M0 124h400v84H0Z" fill="url(#log-ocean)"/>'+
-      '<path fill="#335d64" d="M0 114h126v8H0Zm12 7h5v17h-5Zm25 0h5v17h-5Zm25 0h5v17h-5Zm25 0h5v17h-5Zm25 0h5v17h-5Z"/>'+
-      '<g stroke-linecap="round" fill="none" stroke="#b4e6d6" stroke-width="2"><path d="M6 146h62m24 11h33m64-17h19m26 17h17m-218 8h30m69 7h45m-174 9h45m288-35h55m-32 31h33"/>'+
-      '<path stroke="#ffe8a5" stroke-width="3" d="M273 130h51m-35 6h41m-56 7h44m-18 7h26m-56 8h46m-11 9h29"/></g>'+
-      '<g transform="translate(207 83)"><path d="M0 64h64l-9 10H9Z" fill="#fc8555"/><path d="M30 61V13L2 61ZM34 61V24L55 61Z" fill="#fff6dc"/></g>'+
-      '<path d="M0 185Q60 170 131 188T265 186Q333 172 400 187V208H0Z" fill="#fff9ea"/>'+
-      '</svg></div>';
+    return '<div class="log-sky">'+
+      '<img src="cover.jpg?v=075" alt="" fetchpriority="high">'+
+      '<strong><svg viewBox="0 0 56 64" aria-hidden="true">'+
+      '<g transform="rotate(22 28 32)" stroke="#103962" stroke-width="3">'+
+      '<path d="M28 2v12m0 36v10" stroke-linecap="round"/>'+
+      '<ellipse cx="28" cy="32" rx="14" ry="20" fill="#fff"/>'+
+      '<path d="M14 32a14 20 0 0 1 28 0Q28 39 14 32Z" fill="#ff663a"/>'+
+      '<path d="M20 25q1-5 6-7" stroke="#fff" stroke-linecap="round" fill="none"/></g>'+
+      '<path d="M4 40q8 7 15 5M26 48q11 2 21-3" stroke="white" fill="none" stroke-width="4" stroke-linecap="round"/></svg>'+
+      'ぼくの<em>つり旅</em></strong>'+
+      '<svg class="shoreline" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">'+
+      '<path d="M0 6Q61 27 156 14T311 12T400 12V36H0" fill="white" fill-opacity=".64"/>'+
+      '<path d="M0 17Q80 31 184 16T345 17T400 15V36H0" fill="currentColor"/></svg></div>';
   }
   return Object.freeze({choose,update,key,source,commit,filename,get current(){return current;}});
 })();

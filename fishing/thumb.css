@@ -34,7 +34,7 @@
 
 #shell:is([data-region="0"],[data-region="7"])[data-phase=Reeling]::before{background:none}
 #shell:is([data-region="0"],[data-region="7"])[data-phase=Reeling] #fish-cue{transform:translate(-50%,calc(-100% - 9px))}
-#shell:is(:is([data-region="0"],[data-region="7"]),[data-phase=Reeling],[data-phase=Waiting],[data-phase=Bite],[data-phase=Nibble],[data-phase=Explore]) #menu,
+#shell:is(:is([data-region="0"],[data-region="7"]),[data-phase=Reeling],[data-phase=Waiting],[data-phase=Bite],[data-phase=Nibble],[data-phase=Explore],[data-phase=Catch],[data-phase=Measuring]) #menu,
 #shell #menu[aria-expanded=true]{
   top:auto;right:auto;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(var(--bottom) + 12px);
   width:76px;height:48px;min-height:48px;font-size:13px;padding:4px;white-space:nowrap;
@@ -51,7 +51,7 @@
 #shell:is([data-region="0"],[data-region="7"]):is([data-phase=AfterCatch],[data-phase=Miss]) #explore-again{grid-column:2;padding:3px}
 #shell:is([data-region="0"],[data-region="7"]):is([data-phase=AfterCatch],[data-phase=Miss]) #primary{grid-column:3;font-size:14px}
 #shell:is([data-region="0"],[data-region="7"])[data-phase=TripEnd] #primary{grid-column:2;justify-self:end}
-#shell:is([data-region="0"],[data-region="7"])[data-phase=Catch] #panel{padding-bottom:calc(var(--bottom) + 68px)}
+#shell[data-phase=Catch] #panel{padding-bottom:calc(var(--bottom) + 68px)}
 #shell #auto-reel{
   top:auto;left:96px;bottom:calc(var(--bottom) + 12px);
   font-size:clamp(12px,3.6vw,15px);width:min(32%,146px);height:48px;
@@ -154,28 +154,87 @@
 #shell[data-region="0"][data-phase=Waiting] #night-look{left:calc(50% - 90px)}
 #shell[data-region="0"]:is([data-phase=Waiting],[data-phase=Nibble]) #menu[aria-expanded=false]{left:calc(50% - 175px)}
 @media(max-width:370px){#shell[data-region="0"]:is([data-phase=Waiting],[data-phase=Nibble]) #menu[aria-expanded=false]{left:9px}#shell[data-region="0"][data-phase=Waiting] #night-look{left:92px}}
+/* Protect place names against the bright sky, without shading the whole playfield. */
+@media(min-height:561px){
+  #shell:not(:is([data-phase=Intro],[data-phase=Reeling],[data-prize=true],[data-scoop=true],[data-measuring=true]))::before{
+    height:calc(var(--top) + 78px);
+    background:linear-gradient(180deg,#052542cd,#062c52ab calc(100% - 25px),transparent);
+    -webkit-mask-image:linear-gradient(90deg,black 63%,transparent 96%);
+    mask-image:linear-gradient(90deg,black 63%,transparent 96%)
+  }
+}
+#shell:not([data-phase=Intro]) #heading :is(h1,#place){color:#fff;text-shadow:0 1px 3px #05233f}
+#shell.staged[data-phase=Preparing] #primary[data-confirm-rig=true]{
+  width:min(100%,184px);padding-inline:3px;white-space:nowrap;font-size:clamp(12px,3.95vw,16px)
+}
+#shell.staged[data-phase=Preparing] #primary[data-confirm-rig=true]::before{display:none}
 #catch-joy{display:none}
-#shell:is([data-region="0"][data-prize=true],[data-scoop=true]) #heading>:not(#warning){display:none}
+#shell:is([data-prize=true],[data-scoop=true],[data-measuring=true]) #heading>:not(#warning){display:none}
 #shell #warning:not([hidden]){position:fixed;top:calc(var(--top) + 12px);left:5%;width:90%;margin:0;pointer-events:auto;font-size:15px;box-shadow:0 3px 12px #00253955}
-#shell[data-region="0"][data-prize=true] #catch-joy,#shell[data-scoop=true] #catch-joy{display:block;position:absolute;z-index:2;inset:calc(var(--top) + 1.3%) 0 auto;height:9%;text-align:center;pointer-events:none;font-weight:1000;font-size:clamp(21px,min(7.7vw,4.8dvh),42px);line-height:1.35;color:#ffe053;text-shadow:0 3px 0 #0c214b,1px 2px 5px #0c214b;paint-order:stroke fill;-webkit-text-stroke:clamp(3px,.7vw,5px) #0c214b}
-#catch-joy span{display:inline-block;transform:rotate(-4deg);animation:prize-in .32s ease-out}
-#shell[data-scoop=true] #catch-joy span{display:none}
-#shell[data-scoop=true] #catch-joy::before{display:inline-block;content:"ナイスキャッチ！";transform:rotate(-4deg);animation:prize-in .3s ease-out}
-#catch-joy i{position:absolute;left:8%;top:0;width:7px;height:12px;background:#ef695a;animation:prize-fall 1.9s .1s ease-out both}
-#catch-joy i:nth-of-type(2){left:93%;background:#78e4fc;animation-delay:.34s}
-#catch-joy i:nth-of-type(3){left:20%;background:#ffdf56;animation-delay:.28s}
-#catch-joy i:nth-of-type(4){left:86%;background:#ffb1ce;animation-delay:.18s}
-#catch-joy i:nth-of-type(5){left:12%;background:#6effcd;animation-delay:.62s}
-#catch-joy i:nth-of-type(6){left:79%;background:#ffce40;animation-delay:.48s}
-@keyframes prize-in{from{transform:translateY(-10px) scale(.8) rotate(4deg);opacity:.35}to{transform:scale(1) rotate(-4deg)}}
-@keyframes prize-fall{0%{opacity:0;transform:translate(0,-4vh)}16%{opacity:1}100%{opacity:0;transform:translate(8px,38vh) rotate(580deg)}}
-@media(prefers-reduced-motion:reduce){#catch-joy i{display:none}#catch-joy span,#shell[data-scoop=true] #catch-joy::before{animation:none}}
+#shell:is([data-prize=true],[data-scoop=true],[data-measuring=true]) #catch-joy{
+  display:block;position:absolute;z-index:2;inset:calc(var(--top) + 1.5%) 0 auto;height:9%;
+  text-align:center;pointer-events:none;font-weight:1000;font-size:clamp(23px,min(9vw,5dvh),44px);
+  line-height:1.35;color:#ffe066;text-shadow:0 3px 0 #072856,0 5px 8px #07285679;
+  paint-order:stroke fill;-webkit-text-stroke:clamp(4px,1vw,6px) #072856
+}
+#catch-joy span,#catch-joy::before{display:inline-block;transform:rotate(-4deg);animation:prize-in .33s ease-out}
+#catch-joy span::before,#catch-joy span::after{
+  content:"";display:inline-block;width:.88em;height:.88em;margin:0 .24em;vertical-align:middle;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M15 2Q17 17 29 19Q18 21 15 34Q13 21 2 19Q13 17 15 2Z' fill='%23ffe466' stroke='%23072856' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath fill='white' d='M29 1L31 6L36 8L31 10L29 15L27 10L22 8L27 6Z'/%3E%3C/svg%3E")
+}
+#catch-joy span::before{transform:scaleX(-1)}
+#shell:is([data-scoop=true],[data-measuring=true]) #catch-joy span{display:none}
+#shell[data-scoop=true] #catch-joy::before{content:"ナイスキャッチ！";font-size:.87em}
+#shell[data-measuring=true] #catch-joy::before{content:"何センチかな？";color:white;font-size:.82em}
+#catch-joy i{
+  position:absolute;left:var(--x);top:0;width:clamp(5px,1.8vw,9px);height:13px;border-radius:2px;
+  background:var(--paper,#ff704e);animation:prize-fall 1.7s var(--delay,.02s) ease-out both
+}
+#catch-joy i:nth-of-type(even){--drift:-22px;--spin:-610deg}
+#catch-joy i:nth-of-type(1){--x:6%}
+#catch-joy i:nth-of-type(2){--x:93%;--paper:#77e9ff;--delay:.31s}
+#catch-joy i:nth-of-type(3){--x:17%;--paper:#ffe061;--delay:.21s}
+#catch-joy i:nth-of-type(4){--x:87%;--paper:#ff92ca;--delay:.13s}
+#catch-joy i:nth-of-type(5){--x:9%;--paper:#65ffcd;--delay:.52s}
+#catch-joy i:nth-of-type(6){--x:81%;--paper:#ffce40;--delay:.41s}
+#catch-joy i:nth-of-type(7){--x:7%;--paper:#ffce40;--delay:.88s}
+#catch-joy i:nth-of-type(8){--x:91%;--delay:.72s}
+#catch-joy i:nth-of-type(9){--x:20%;--paper:#ff92ca;--delay:.78s}
+#catch-joy i:nth-of-type(10){--x:84%;--paper:#65ffcd;--delay:.91s}
+#catch-joy i:nth-of-type(11){--x:14%;--paper:#77e9ff;--delay:1.11s}
+#catch-joy i:nth-of-type(12){--x:96%;--paper:#ffe061;--delay:1.22s}
+/* Start a fresh shower when measurement finishes without rebuilding the HUD. */
+#shell[data-prize=true] #catch-joy i{animation-name:prize-flutter}
+@keyframes prize-in{from{transform:translateY(-12px) scale(.75) rotate(4deg);opacity:.35}70%{transform:scale(1.08) rotate(-6deg)}}
+@keyframes prize-fall{0%{opacity:0;transform:translateY(-8vh)}15%{opacity:1}100%{opacity:0;transform:translate(var(--drift,22px),34vh) rotate(var(--spin,525deg))}}
+@keyframes prize-flutter{0%{opacity:0;transform:translateY(-9vh)}12%{opacity:1}55%{transform:translate(var(--drift,22px),28vh) rotate(305deg) scaleX(.43)}100%{opacity:0;transform:translate(0,54vh) rotate(var(--spin,545deg))}}
+@media(prefers-reduced-motion:reduce){#catch-joy i{display:none}#catch-joy span,#catch-joy::before{animation:none}}
 #shell[data-region="0"][data-phase=Landing] #menu{visibility:hidden}
-#shell[data-region="0"] #decisions button{border-radius:20px;font-weight:800;border:1px solid #081f4222}
-#shell[data-region="0"] #decisions #release{background:#126753;color:white}
-#shell[data-region="0"] #decisions #keep{background:#ffda68;color:#33270b}
-#shell[data-region="0"] #decisions #sell{background:#d8edff;color:#0e3958}
-#shell[data-region="0"] #catch{background:#fff9eeef;box-shadow:0 1px 14px #11234540;border:1px solid white}
+#shell[data-phase=Catch] #decisions button{border-radius:20px;font-weight:800;border:1px solid #081f4222}
+#shell[data-phase=Catch] #decisions #release{background:#126753;color:white}
+#shell[data-phase=Catch] #decisions #keep{background:#ffda68;color:#33270b}
+#shell[data-phase=Catch] #decisions #sell{background:#d8edff;color:#0e3958}
+#shell[data-phase=Catch] #catch{background:#fff9eeef;box-shadow:0 1px 14px #11234540;border:1px solid white}
+/* Keep a single row for the size and the fish fact on compact screens. */
+#shell[data-phase=Catch] .catch-size{flex-wrap:nowrap}
+#shell[data-phase=Catch] #length{white-space:nowrap}
+#shell[data-phase=Catch] #first-fish{min-width:0;gap:4px}
+@media(max-height:690px),(max-width:379px){
+  #shell[data-phase=Catch] #catch{padding:6px 8px}
+  #shell[data-phase=Catch] #length{font-size:clamp(22px,6.6vw,27px)}
+  #shell[data-phase=Catch] #first-fish svg{width:40px}
+  #shell[data-phase=Catch] #first-fish{font-size:12px}
+  #shell[data-phase=Catch] #first-fish strong{font-size:13px}
+  #shell[data-phase=Catch] #decisions{margin-top:5px}
+}
+@media(max-height:610px){
+  #shell[data-phase=Catch] #panel{padding-bottom:calc(var(--bottom) + 62px)}
+  #shell[data-phase=Catch] #menu{bottom:calc(var(--bottom) + 8px)}
+  #shell[data-phase=Catch] #catch-name{font-size:16px;margin:0}
+  #shell[data-phase=Catch] #new-best{font-size:11px;padding:3px 5px}
+  #shell[data-phase=Catch] .ruler-track{height:26px;font-size:11px}
+  #shell[data-phase=Catch] #decisions button{min-height:44px}
+}
 #shell[data-region="0"][data-phase=Nibble] #primary:disabled{pointer-events:auto}
 #shell[data-promenade=true][data-can-prepare=true]:has(#drawer[hidden]) #menu{left:24%}
 #shell[data-region="0"] #hint-row.guide-speech .guide-line{border:none;padding-left:0}
