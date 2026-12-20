@@ -318,7 +318,10 @@ globalThis.FishingControls = {
     function bookAction(event, attribute, command){
       const button=event.target.closest('button['+attribute+']');
       if(!button||button.disabled||!menu||background||!state.canTravel||state.readOnly)return;
-      release();send('Gear',command+':'+button.getAttribute(attribute));
+      const id=Number(button.getAttribute(attribute));
+      const area=command==='spot'?Math.floor(id/3):FishingOutfit.outings.find(o=>o.fish===id)?.area;
+      if(!Number.isInteger(id)||!FishingTravel.unlocked(state,area))return;
+      release();send('Gear',command+':'+id);
       menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');send('CloseMenu');sync();
     }
     if(ui.outings)on(ui.outings,'click',event=>bookAction(event,'data-outing','outing'));
@@ -354,12 +357,13 @@ globalThis.FishingControls = {
     for(const [i,button] of (ui.lessonButtons||[]).entries())on(button,'click',()=>{if(menu&&!background)send('ReadLesson',String(i));});
     if(ui.city)on(ui.city,'click',()=>{if(!menu&&!background&&state?.region===7&&state.phase==='Explore')send('ToggleCity');});
     function travel(index){
-      if(!menu||background||!state?.canTravel||state.region===index)return;
+      if(!menu||background||!state?.canTravel||state.readOnly||state.region===index||!FishingTravel.unlocked(state,index))return;
       release();menu=false;ui.drawer.hidden=true;ui.menu.setAttribute('aria-expanded','false');
       send('CloseMenu');send('TravelTo',String(index));ui.menu.focus?.({preventScroll:true});sync();
     }
     for(const buttons of [ui.regionButtons||[],ui.markers||[]])
       buttons.forEach((button,index)=>on(button,'click',()=>travel(index)));
+    if(ui.minatoVisit)on(ui.minatoVisit,'click',()=>{if(!ui.minatoVisit.disabled)travel(7);});
     for(const [i,button] of (ui.fishPartButtons||[]).entries())on(button,'click',()=>{if(menu&&!background)FishingNotebookUI.showFishPart(i,ui);});
     if(ui.memories)on(ui.memories,'change',()=>{if(menu&&!background&&!state?.catchReady)send('ReadCatch',ui.memories.value);});
     function movement(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;const n=Math.hypot(x,y);if(n<.01)x=y=0;else if(n>1){x/=n;y/=n;}const value=x.toFixed(3)+','+y.toFixed(3);if(value!==lastMove){lastMove=value;send('MoveInput',value);}}

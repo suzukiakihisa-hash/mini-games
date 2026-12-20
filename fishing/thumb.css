@@ -147,9 +147,9 @@
 #shell[data-night=true] :is(#menu,#panel,#first-step,#walk-pad),#shell:has(#drawer:not([hidden])) #night-look{visibility:hidden}
 #shell[data-night=true] #hint{display:block;margin-top:8px;background:#0a213edb;color:white}
 #shell[data-region="0"]:is([data-phase=Waiting],[data-phase=Nibble]) #primary:disabled{opacity:0;pointer-events:none}
-#shell[data-region="0"]:is([data-phase=Explore],[data-phase=Waiting],[data-phase=Nibble]) #menu{border:1px solid #d3e8ff;background:#0b2a4ddd;font-size:15px}
+#shell[data-region="0"]:is([data-phase=Explore],[data-phase=Waiting],[data-phase=Nibble]) #menu[aria-expanded=false]{border:1px solid #d3e8ff;background:#0b2a4ddd;font-size:15px}
 #shell[data-region="0"][data-promenade=true]:has(#drawer[hidden]) #menu{left:38%}
-#shell[data-region="0"][data-promenade=true][data-can-prepare=true] #menu{left:22%}
+#shell[data-region="0"][data-promenade=true][data-can-prepare=true] #menu[aria-expanded=false]{left:22%}
 #shell[data-region="0"][data-phase=Explore] #walk-pad{bottom:calc(var(--bottom) + 2.1%);width:clamp(75px,22.5%,104px)}
 #shell[data-region="0"][data-phase=Waiting] #night-look{left:calc(50% - 90px)}
 #shell[data-region="0"]:is([data-phase=Waiting],[data-phase=Nibble]) #menu[aria-expanded=false]{left:calc(50% - 175px)}
@@ -171,7 +171,7 @@
 #catch-joy{display:none}
 #shell:is([data-prize=true],[data-scoop=true],[data-measuring=true]) #heading>:not(#warning){display:none}
 #shell #warning:not([hidden]){position:fixed;top:calc(var(--top) + 12px);left:5%;width:90%;margin:0;pointer-events:auto;font-size:15px;box-shadow:0 3px 12px #00253955}
-#shell:is([data-prize=true],[data-scoop=true],[data-measuring=true]) #catch-joy{
+#shell:is([data-prize=true],[data-scoop=true],[data-measuring=true]) #catch-joy:not([hidden]){
   display:block;position:absolute;z-index:2;inset:calc(var(--top) + 1.5%) 0 auto;height:9%;
   text-align:center;pointer-events:none;font-weight:1000;font-size:clamp(23px,min(9vw,5dvh),44px);
   line-height:1.35;color:#ffe066;text-shadow:0 3px 0 #072856,0 5px 8px #07285679;

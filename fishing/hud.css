@@ -223,7 +223,7 @@ button{font-weight:650}
 .ruler-track #best-mark{position:absolute;top:2px;left:var(--previous);height:11px;border-left:2px dashed #475f72;transform:translateX(-1px)}
 #shell[data-phase=Intro] #primary{right:50%;transform:translateX(50%);width:min(78%,280px);bottom:calc(var(--bottom) + 9%);font-size:18px}
 #shell[data-phase=Intro] #place{display:block;font-size:14px;letter-spacing:.12em}
-#shell[data-phase=Intro] #view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0a416894 0%,#0c446e59 18%,transparent 34%,transparent 67%,#052342d9 94%),url('cover.jpg?v=075hero') 85% center/cover no-repeat}
+#shell[data-phase=Intro] #view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0a416894 0%,#0c446e59 18%,transparent 34%,transparent 67%,#052342d9 94%),url('cover.jpg?v=076') 85% center/cover no-repeat}
 #shell[data-phase=Intro] #trip-heading{paint-order:stroke fill;-webkit-text-stroke:.125em #103963}
 #shell[data-phase=Intro] #hint-row{display:flex;justify-content:center}
 #shell[data-phase=Intro] #heading h1 small{display:block;margin-top:4px;opacity:.85}
@@ -265,6 +265,39 @@ button{font-weight:650}
 #drawer #destination-map button{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:48px;
   margin:0;padding:6px;border:1px solid #638981;border-radius:18px;color:#204c47;background:#fff9eb;font-size:12px}
 #drawer #destination-map .selected{opacity:1;background:#275b56;color:white}
+.harbour-row{display:contents}
+.harbour-stamp,#destination-map .port-chart,#map-page[data-yokohama=true] #destination-map svg:not(.port-chart){display:none}
+#map-page[data-yokohama=true] .harbour-row{display:block;position:relative}
+#map-page[data-yokohama=true] .harbour-row button:not([hidden])+.harbour-stamp{
+  display:block;position:absolute;left:7px;top:50%;transform:translateY(-50%);
+  width:clamp(56px,19.5vw,84px);border-radius:8px;pointer-events:none
+}
+#drawer #map-page[data-yokohama=true] #destinations button{
+  grid-template-columns:minmax(0,1fr) auto;gap:3px;min-height:clamp(57px,17vw,68px);
+  padding:6px 9px 6px calc(clamp(56px,19.5vw,84px) + 16px);font-size:clamp(14px,4.2vw,17px)
+}
+#drawer #map-page[data-yokohama=true] #destinations button::before{display:none}
+#map-page[data-yokohama=true] #destinations button small{font-size:clamp(11px,3vw,13px)}
+#map-page[data-yokohama=true] #destinations button:not(:disabled){background:#f6fcff;border-color:#1f7986}
+#map-page[data-yokohama=true] #destinations button:not(:disabled)::after{
+  padding:7px 8px;border-radius:10px;background:#086974;color:white;font-weight:700
+}
+#map-sheet{position:relative}
+#map-page[data-yokohama=true] #destination-map .port-chart{display:block}
+#drawer #map-page[data-yokohama=true] #pin-0{left:78%!important;top:78%!important}
+#drawer #map-page[data-yokohama=true] #pin-7{
+  position:absolute;left:32%;top:24%;transform:translate(-50%,-50%);min-height:44px;
+  margin:0;padding:6px 10px;border:1px solid #638981;border-radius:18px;
+  color:#204c47;background:#fff9eb;font-size:12px
+}
+#drawer #map-page[data-yokohama=true] #pin-7.selected{opacity:1;background:#275b56;color:white}
+#drawer #minato-visit{
+  margin:8px 0;width:100%;min-height:56px;border:1px solid #24758a;background:#e7f6fa;
+  color:#0c4e62;text-align:left;padding:8px 12px;font-size:16px
+}
+#minato-visit span{display:block;font-size:13px;font-weight:500;line-height:1.6}
+#drawer #map-page :is(#map-goal,#map-fish){margin:4px 0}
+#drawer #map-page :is(#map-goal,#map-fish):empty{display:none}
 #dace-study{display:block;width:100%;max-height:130px;background:linear-gradient(#e1ead8,#faf5dd);border-radius:12px}
 #first-fish[data-fish=dace] .aji-detail,#first-fish[data-fish=aji] .dace-detail{display:none}
 
@@ -300,7 +333,7 @@ button{font-weight:650}
 #outing-balance{color:#765019;margin:0 0 7px}
 #drawer #outing-board button{display:grid;gap:3px;width:100%;min-height:60px;margin:5px 0;padding:8px 12px;text-align:left;border:1px solid #9ab9ad;background:#f4f9ed;color:#183f41}
 #drawer #outing-board button{grid-template-columns:68px minmax(0,1fr);column-gap:9px}
-#outing-board button .outing-fish{width:68px;height:35px;grid-column:1;grid-row:1 / span 3;align-self:center;background:url(outing-fish.png?v=060) 0 0 / 68px auto no-repeat}
+#outing-board button .outing-fish{width:68px;height:35px;grid-column:1;grid-row:1 / span 3;align-self:center;background:url(outing-fish.png?v=076) 0 0 / 68px auto no-repeat}
 #outing-board button strong,#outing-board button span,#outing-board button small{grid-column:2}
 #outing-board button strong{font-size:16px}#outing-board button span{font-size:12px;color:#45615b}
 #outing-board button small{font-size:13px;font-weight:700;color:#785119}
@@ -389,10 +422,13 @@ button{font-weight:650}
 #shore-plan figcaption{margin-top:4px;font-size:.86rem;line-height:1.45}
 
 #shore-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0}
-#shore-key button{min-width:0;min-height:44px;padding:3px 4px;font-size:.77rem;line-height:1.27;background:#e8f0df;color:#234747}
+#drawer #shore-key button{min-width:0;min-height:48px;margin:0;padding:4px 2px;font-size:clamp(11px,3.3vw,14px);line-height:1.27;background:#e8f0df;color:#234747;border-radius:12px}
 #shore-key button:disabled{opacity:1;color:#465c58;background:#eff0e6}
-#shore-key .shore-here{display:inline-block;white-space:nowrap;margin-inline-start:.3em}
-#shore-key button[data-status=current]{outline:2px solid #945021;outline-offset:-2px;background:#fff1cf}
+#shore-key .shore-number{display:block;font-weight:800;font-size:13px;margin-bottom:2px}
+#drawer #shore-key button[data-status=current]{outline:2px solid #945021;outline-offset:-2px;background:#fff1cf}
+#map-page[data-yokohama=true] #visited-spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#drawer #map-page[data-yokohama=true] #visited-spots button{margin:0;padding:7px 5px;white-space:pre-line;line-height:1.4;font-size:13px;border-radius:12px}
+#drawer #map-page[data-yokohama=true] #visited-spots button span{display:block;font-size:11px;font-weight:700;color:#285964}
 .shore-mark circle{fill:#f6f4e4;stroke:#40686a;stroke-width:1.5;stroke-dasharray:2 2}
 .shore-mark text{fill:#183e41;font:700 12px system-ui}
 .shore-mark[data-status=found] circle{fill:#d6eeee;stroke-dasharray:none}
