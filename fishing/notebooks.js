@@ -218,7 +218,7 @@ globalThis.FishingProfiles = (() => {
   }
   function scene(){
     return '<div class="log-sky">'+
-      '<img src="cover.jpg?v=082" alt="" fetchpriority="high">'+
+      '<img src="cover.jpg?v=083" alt="" fetchpriority="high">'+
       '<strong><svg viewBox="0 0 56 64" aria-hidden="true">'+
       '<g transform="rotate(22 28 32)" stroke="#103962" stroke-width="3">'+
       '<path d="M28 2v12m0 36v10" stroke-linecap="round"/>'+

@@ -14,7 +14,7 @@ const FishingGuideVoice=(()=>{
         if(hint.startsWith('えさが浅すぎ'))return 'miss-shallow';
         if(hint.startsWith('えさが深すぎ'))return 'miss-deep';
         if(hint.startsWith('まだ早い'))return 'miss-early';
-        if(hint.startsWith('アタリを逃した'))return 'miss-late';
+        if(hint.startsWith('アタリを逃した')||hint.startsWith('魚が はなしたよ'))return 'miss-late';
         if(hint.startsWith('魚影から遠かった'))return 'miss-aim';
         if(hint.startsWith('糸が切れた'))return 'miss-strain';
         if(hint.startsWith('糸が緩み続けた'))return 'miss-slack';

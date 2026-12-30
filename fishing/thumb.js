@@ -13,7 +13,9 @@ globalThis.FishingThumb=(()=>{
     if(!s.reelMode || s.phase!=='Reeling'||s.paused)return base;
     const wind=s.fightCue==='wind';
     const slow=wind && s.tension>=.58 && !s.autoReel;
+    const urgent=wind&&!s.held&&s.slackSeconds>0&&s.slackSeconds<=3;
     const tip=s.autoReel?(wind?'自動巻き':'いまは休み'):
+      urgent?'まいて！'+Math.ceil(s.slackSeconds)+'秒':
       s.safetyStop?(wind?'もう一度 まこう':'自動で停止'):
       slow?'ゆっくり！':wind?'まいて！':'とめて！';
     return {...base,tip,beat:slow?'slow':base.beat};

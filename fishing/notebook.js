@@ -131,7 +131,7 @@ globalThis.FishingNotebookUI={
 globalThis.FishingOutfit={
   catalog:[],outings:[],spotNames:[],costs:[],viewKey:'',listKey:'',current:null,albumArea:null,
   seasons:['春','夏','秋','冬'],hours:['朝','昼','夕方'],
-  rods:['はじめの磯竿 · 6m','遠投の万能竿 · 9m','大物用の船竿 · 12m'],
+  rods:['はじめの磯竿 · 2.7m','遠投の万能竿 · 3.6m','大物用の船竿 · 2.4m'],
   baits:[['アミエビ・ウキサビキ','イソメ・ちょい投げ','小魚ルアー'],['ミミズ・ウキ','紅サシ','スプーンルアー','練りえさ・ウキ'],['オキアミ・コマセ','イワシ・泳がせ','メタルジグ']],
   shop:[
     [16,'砂地のキス針','イソメでシロギスをねらいやすい。横須賀の砂地へ。'],
