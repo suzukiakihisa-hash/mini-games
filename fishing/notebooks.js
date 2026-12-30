@@ -122,7 +122,7 @@ globalThis.FishingProfiles = (() => {
       change.type='button';change.id='profile-switch';
       change.addEventListener('click',()=>{if(canSwitch)location.reload();});
       $('records-page').appendChild(change);
-      document.querySelector('#drawer h2').textContent=current.id===old.id?old.name:current.name+'の手帳';
+      $('book-owner').textContent=current.id===old.id?old.name:current.name+'の手帳';
     }
     canSwitch=['Intro','Explore','AfterCatch','TripEnd'].includes(value.phase)&&!value.catchReady;
     const label=canSwitch?'ほかの手帳にかえる':'釣りを終えると手帳をかえられるよ';
@@ -218,7 +218,7 @@ globalThis.FishingProfiles = (() => {
   }
   function scene(){
     return '<div class="log-sky">'+
-      '<img src="cover.jpg?v=076" alt="" fetchpriority="high">'+
+      '<img src="cover.jpg?v=082" alt="" fetchpriority="high">'+
       '<strong><svg viewBox="0 0 56 64" aria-hidden="true">'+
       '<g transform="rotate(22 28 32)" stroke="#103962" stroke-width="3">'+
       '<path d="M28 2v12m0 36v10" stroke-linecap="round"/>'+

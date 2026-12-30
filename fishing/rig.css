@@ -99,22 +99,26 @@
   width:clamp(56px,18vw,96px); height:clamp(18px,6vw,32px); border:3px solid #ffde80;
   box-shadow:0 0 0 1px #1b5458a3, inset 0 0 0 1px #1b5458a3;
 }
+/* The bait still hangs from the tip. On the water only a landing target is shown. */
 #rig-mark {
-  width:28px; height:15px; border:2px solid var(--action);
-  box-shadow:0 0 0 1px #193536cc; background:#103f4c70;
+  width:32px; height:19px; border:2px dashed #ffe38b; box-sizing:border-box;
+  box-shadow:0 0 0 1px #163941b8,inset 0 0 0 1px #163941b8; background:#18495730;
 }
-#rig-mark.in-reach { border-color:#f9fff2 }
+#rig-mark.in-reach {border-style:solid;border-color:#fcffe9}
 #rig-mark i {
-  width:9px; height:19px; border-radius:60%; border:1px solid #18363f;
-  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
-  background:linear-gradient(#ef6242 48%,#fffdf4 48%);
+  position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%;
+  width:6px;height:6px;background:#ffe38b;box-shadow:0 0 0 1.5px #103843;
 }
+#rig-mark.in-reach i {background:#fff}
 @media (max-width:359px) {
   #shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #prep { grid-template-columns:minmax(0,1fr) 50px; padding:6px }
   #shell:is([data-region="0"],[data-region="7"])[data-phase=Preparing] #depths button { font-size:11px; letter-spacing:-.04em }
 }
 
 #city-look{position:absolute;z-index:12;right:calc(12px + env(safe-area-inset-right));bottom:calc(31% + env(safe-area-inset-bottom));min-height:44px;padding:7px 16px;border:1px solid #e8fcff;border-radius:26px;background:#073655df;color:#fff;font-size:15px;font-weight:700;box-shadow:0 2px 8px #022b4540}
+#shell[data-phase=Explore] #city-look[aria-pressed=false]{
+ bottom:calc(76px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));right:auto
+}
 #city-look[aria-pressed=true]{bottom:calc(22px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);min-width:172px}
 #shell[data-city=true] :is(#menu,#travel,#travel-open,#panel,#walk-stick,#walk-pad,#walk-target,#rig-feet,#first-step,#hint-row,#walk-direction,#walk-hint){display:none!important}
 #shell[data-region="7"] :is(#rig-prev,#rig-next){visibility:hidden}

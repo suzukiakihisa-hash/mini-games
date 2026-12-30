@@ -6,6 +6,7 @@ globalThis.FishingTravel={
     return Number.isInteger(area)&&area>=0&&area<8&&!!((v.openRegionMask??255)&(1<<area));
   },
   yokohama(v){return v.openRegionMask===((1<<0)|(1<<7));},
+  domestic(v){return !this.isOpen(v,5)&&!this.isOpen(v,6);},
   unlocked(v,area){
     return this.isOpen(v,area)&&(area!==5||!!v.boatPass)&&(area!==6||!!v.abroad);
   },
@@ -80,7 +81,7 @@ globalThis.FishingNotebookUI={
     ui.memory.textContent=value.catchReady?'この魚をどうするか決めると、ずかんとコインに残るよ。':value.landed?`自分で釣った魚：${value.landed}匹 · 最大 ${value.best.toFixed(1)} cm\nさいきんの1匹：${value.lastFish||'記録に残っているよ'}`:'まだ釣っていないよ。最初の1匹を、ずかんの思い出にしよう。';
     const count=mask=>[0,1,2].filter(i=>(mask||0)&(1<<i)).length;
     const visited=regions.filter(r=>(value.visitedMask||0)&(1<<r.id)).length;
-    ui.discoveries.textContent=`旅の思い出 ${visited}${FishingTravel.yokohama(value)?'か所':'/'+regions.length+'の水辺'} · つりで試したこと ${count(value.triedMask)}/3`;
+    ui.discoveries.textContent=`旅の思い出 ${visited}${FishingTravel.domestic(value)?'か所':'/'+regions.length+'の水辺'} · つりで試したこと ${count(value.triedMask)}/3`;
     ui.memories.disabled=!!value.catchReady||!(value.memories?.length);
     const memoryKey=JSON.stringify(value.memories||[]);if(ui.memories.dataset.key!==memoryKey){ui.memories.replaceChildren(...(value.memories||[]).map(memory=>{const option=document.createElement('option');option.value=memory.id;option.textContent=memory.title;return option;}));ui.memories.dataset.key=memoryKey;}ui.memories.value=value.selectedCatchId||'';
     const discovery=this.fieldNotes[value.selectedFieldNote];
@@ -91,6 +92,7 @@ globalThis.FishingNotebookUI={
     ui.current.textContent=current?`${current.name} · ${current.reference}`:'';
     const local=FishingTravel.yokohama(value);
     ui.mapPage.dataset.yokohama=String(local);
+    ui.mapPage.dataset.shores=String(FishingTravel.domestic(value));
     ui.mapTitle.textContent=local?'横浜の どこへ行こう？':'どこへ行こう？';
     ui.mapSummary.textContent=local?'横浜港の地図でえらぶ':'関東の地図でえらぶ';
     ui.mapSheet.setAttribute('aria-label',local?'横浜港の略図':'関東の水辺の略図');
@@ -105,10 +107,11 @@ globalThis.FishingNotebookUI={
       const action=value.region===i?'いまここ':locked?(i===5?'3種・2か所':'相模湾で1匹'):value.canTravel?'行く ›':'';
       button.dataset.action=action;
       const featured=['コノシロ','シロギス','クロダイ','オイカワ','ワカサギ','カツオ','シイラ','マサバ'];
-      if(r&&(local||FishingOutfit.catalog.length)){
+      if(r&&(FishingTravel.domestic(value)||FishingOutfit.catalog.length)){
         const destination=document.createElement('span'),special=document.createElement('small');
         destination.textContent=i===0?'横浜・本牧':r.name;
-        special.textContent=local&&(i===0||i===7)?(i===0?'桟橋の コノシロ':'臨港パークの マサバ'):featured[i];
+        const places=['桟橋の','砂地の','橋脚の',null,'入り江の',null,null,'臨港パークの'];
+        special.textContent=(places[i]?places[i]+' ':'')+featured[i];
         destination.append(special);button.replaceChildren(destination);
       }else button.textContent=r?.name||'';
       const label=r?(i===0?'横浜・本牧':r.name)+' · '+(value.region===i?'いまここ':locked?action:'ここへ行く'):'';
@@ -218,7 +221,7 @@ globalThis.FishingOutfit={
     $('wallet').textContent=(v.coins||0)+' コイン';
     $('outfit-status').textContent=v.gearMessage||'';
     $('kit-targets').textContent=v.targets?'この日の群れ　'+v.targets:'このえさに合う魚は おやすみ。えさをかえてみよう。';
-    const offshore=FishingTravel.isOpen(v,5),local=FishingTravel.yokohama(v);
+    const offshore=FishingTravel.isOpen(v,5),local=FishingTravel.domestic(v);
     $('kit-goal-title').textContent=offshore?'いつか キハダマグロを釣ろう':'ここで出会った魚';
     $('kit-goal').textContent=v.goal||'';
     $('map-goal').textContent=(!offshore||v.speciesCounts?.[14]>0?'':'いつかキハダマグロを釣ろう。')+(v.goal||'');
@@ -320,7 +323,7 @@ globalThis.FishingOutfit={
     $('outing-title').textContent=FishingTravel.yokohama(v)?'本牧で ねらう魚':'つぎは どの魚？';
     $('outing-board').hidden=!cards.length;
     const visit=$('minato-visit');
-    visit.hidden=!FishingTravel.yokohama(v)||v.region===7;
+    visit.hidden=!FishingTravel.domestic(v)||!FishingTravel.unlocked(v,7)||v.region===7;
     visit.disabled=visit.hidden||!v.canTravel||!!v.readOnly;
     $('outing-balance').textContent='おさいふ　'+coins+' 枚';
     const current=this.entry(v.plan,v);
@@ -329,9 +332,9 @@ globalThis.FishingOutfit={
     for(let i=0;i<this.spotNames.length;i++)if((v.foundMask&(1<<i))&&FishingTravel.unlocked(v,Math.floor(i/3))){
       const b=document.createElement('button');b.type='button';b.dataset.spot=String(i);b.disabled=!v.canTravel||v.readOnly;
       const area=Math.floor(i/3),region=v.regions?.[area]?.name||'',depthKnown=!!((v.observationMask||0)&(1<<i));
-      if(FishingTravel.yokohama(v)){
+      if(FishingTravel.domestic(v)){
         const location=document.createElement('span');
-        location.textContent=area===0?'本牧':'みなとみらい';
+        location.textContent=area===0?'本牧':region;
         b.replaceChildren(location,this.spotNames[i]+(depthKnown?'\nタナを覚えた':''));
       }else b.textContent=region+' · '+this.spotNames[i]+(depthKnown?' · タナを覚えた':'');
       spots.push(b);
