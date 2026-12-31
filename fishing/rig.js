@@ -82,13 +82,16 @@ globalThis.FishingRig = (() => {
   function placeAim(value, visible) {
     const {x, y} = value.rigScreen || {};
     // The angler and reel occupy the right side of the two quay cameras.
-    // Keep the chevron on visible water. A side-facing arrow points beyond
-    // that boundary without changing the actual drop point or the slider.
+    // At the water boundary show a correction toward the school, matching
+    // the caption by the slider. A reachable drop just keeps its tick.
     const left = .06;
     const right = y > .34 && y < .75 ? .48 : .94;
     place(marker, visible, Math.min(right, Math.max(left, x)), y);
     if (!marker.hidden) {
-      const rotation = x < left ? '90deg' : x > right ? '-90deg' : '';
+      const outside = x < left || x > right;
+      marker.classList.toggle('off-water', outside);
+      if(outside)marker.style.setProperty('--offset',String(Math.min(1,Math.abs(value.rigSide||0))));
+      const rotation = !outside || value.aimOnSchool ? '' : value.rigSide < 0 ? '-90deg' : '90deg';
       const arrow = marker.firstElementChild;
       if (arrow.style.rotate !== rotation) arrow.style.rotate = rotation;
     }
@@ -149,7 +152,7 @@ globalThis.FishingRig = (() => {
       label(byId('cast-verb'), '魚の群れ');
       slider.disabled = value.paused;
       marker.classList.toggle('in-reach', !!value.aimOnSchool);
-      label(byId('rig-heading'), value.aimOnSchool ? '魚のそば' : '魚に近づけよう');
+      label(byId('rig-heading'), value.aimOnSchool ? '魚のそば' : value.rigSide < 0 ? '右にずらそう →' : value.rigSide > 0 ? '← 左にずらそう' : '魚に近づけよう');
     }
     if (quay(value.region) && value.phase === 'Casting' && value.bait === 0) {
       label(ui.primary, 'おろしてるよ');

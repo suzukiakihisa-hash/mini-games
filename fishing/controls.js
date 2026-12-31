@@ -131,7 +131,7 @@ globalThis.FishingControls = {
           const bx=x-reelPoint.hub.x,by=y-reelPoint.hub.y;
           const r=Math.hypot(ax,ay),r2=Math.hypot(bx,by);
           const turn=Math.atan2(ax*by-ay*bx,ax*bx+ay*by);
-          if(r>8&&r2>8&&turn<-.065&&Math.abs(turn)<2.65){
+          if(r>8&&r2>8&&turn<-.015&&Math.abs(turn)<2.65){
             distance=0;lastMotion=null;
             reelPoint.x=x;reelPoint.y=y;reelPoint.time=motion.timeStamp;
             stopWinding(motion,false);
@@ -182,9 +182,13 @@ globalThis.FishingControls = {
         reelPoint={x:event.clientX,y:event.clientY,time:event.timeStamp};
         target.setPointerCapture?.(active);
         if(state.phase==='Reeling'){
-          if(target===ui.primary&&target.getBoundingClientRect){
-            const r=target.getBoundingClientRect();
-            if(r.width&&r.height&&Math.abs(r.width-r.height)<.2*r.width)reelPoint.hub={x:r.left+r.width/2,y:r.top+r.height/2};
+          // A thumb may land just outside the circular control on the canvas.
+          // Classify by location, not by which element won the pointer hit test.
+          const r=ui.primary.getBoundingClientRect?.();
+          if(r?.width&&r.height&&Math.abs(r.width-r.height)<.2*r.width){
+            const hub={x:r.left+r.width/2,y:r.top+r.height/2};
+            if(target===ui.primary||Math.hypot(event.clientX-hub.x,event.clientY-hub.y)<=r.width/2+14)
+              reelPoint.hub=hub;
           }
           ui.primary.classList.add('reel-touch');return;
         }
@@ -406,6 +410,7 @@ globalThis.FishingControls = {
       let x=event.clientX-moveOrigin.x,y=moveOrigin.y-event.clientY;
       const speed=Math.min(1,Math.max(0,(Math.hypot(x,y)-6)/38));
       const pad=ui.pad;
+      if(speed>0 && pad?.dataset) delete pad.dataset.guide;
     const pixels=Math.max(1,Math.hypot(x,y));
     pad?.style?.setProperty?.('--wx',x/pixels*speed*41+'%');
     pad?.style?.setProperty?.('--wy',-y/pixels*speed*41+'%');
@@ -438,6 +443,14 @@ globalThis.FishingControls = {
           movePointer=event.pointerId;moveTarget=target;
           const pad=ui.pad?.getBoundingClientRect?.();
           const px=pad?.left+pad?.width/2,py=pad?.top+pad?.height/2;
+          // A tap on the destination teaches the stick without stealing a drag.
+          const pin=document.getElementById?.('first-step');
+          if(pin && !pin.hidden && !state.nearFishing && pad?.width>0){
+            const b=pin.getBoundingClientRect();
+            if(Math.hypot(event.clientX-b.left-b.width/2,event.clientY-b.top-b.height/2)<40){
+              ui.pad.dataset.guide='pin';
+            }
+          }
           const onPad=pad?.width>0&&Math.abs(pad.height-pad.width)<4&&Math.hypot(event.clientX-px,event.clientY-py)<=pad.width*.53;
           moveOrigin={x:onPad?px:event.clientX,y:onPad?py:event.clientY,width:rect.width,height:rect.height,
                       axes:state.walkAxes,viewportWidth:window.innerWidth,dirX:0,dirY:0};
