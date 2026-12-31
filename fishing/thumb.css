@@ -135,13 +135,13 @@
 #shell[data-phase=Reeling] #fish-cue[data-below=true]{transform:translate(-50%,0)}
 #shell:is([data-region="0"],[data-region="7"])[data-phase=Reeling] #fish-cue[data-below=true]{transform:translate(-50%,0)}
 #shell:is([data-region="0"],[data-region="7"]) #first-step span{font-size:13px;color:#fff;background:#08304be8;border:1px solid #ffffff9e;padding:5px 10px;border-radius:18px}
-#shell[data-region="0"][data-promenade=true] #first-step{transform:translate(-50%,-86%) rotate(-45deg);border:2px solid white;box-shadow:0 2px 4px #613d1566}
-#shell[data-region="0"][data-promenade=true] #first-step::after{display:none}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Explore] #first-step{transform:translate(-50%,-86%) rotate(-45deg);border:2px solid white;box-shadow:0 2px 4px #613d1566}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Explore] #first-step::after{display:none}
 #trail-tip{position:absolute;width:33px;height:24px;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 1px #48310baa)}
 #trail-tip:before,#trail-tip:after{content:"";position:absolute;inset:0 0 43%;clip-path:polygon(0 70%,50% 0,100% 70%,100% 100%,50% 46%,0 100%);background:#fff2a2}
 #trail-tip:after{inset:45% 0 0;background:#ffb836}
 #shell:has(#drawer:not([hidden])) #trail-tip{display:none}
-#shell[data-region="0"][data-promenade=true] #first-step span{display:none}
+#shell:is([data-region="0"],[data-region="7"])[data-phase=Explore] #first-step span{display:none}
 #shell #night-look,#shell #night-back{position:absolute;z-index:4;bottom:calc(var(--bottom) + 12px);left:95px;padding:4px 8px;min-width:68px;font-size:13px;border:1px solid #cbdfea;background:#122e4ee8;color:white;border-radius:25px}
 #shell #night-back{left:auto;right:18px;padding-inline:20px;background:#ffda72;color:#142a48;font-size:16px}
 #shell[data-night=true] :is(#menu,#panel,#first-step,#walk-pad),#shell:has(#drawer:not([hidden])) #night-look{visibility:hidden}
@@ -315,7 +315,7 @@
  font-size:14px;color:white;background:#073753e8;border:1px solid #ffffffad;padding:8px 16px;border-radius:24px;
  min-height:44px;white-space:nowrap}
 #shell:not([data-phase=Intro]) #quiet-start{display:none}
-#shell[data-phase=Intro] #view{background:#3678ad url(cover.jpg?v=085) center 44% / cover no-repeat}
+#shell[data-phase=Intro] #view{background:#3678ad url(cover.jpg?v=086) center 44% / cover no-repeat}
 #shell[data-phase=Intro] #unity-canvas{opacity:0}
 @media(prefers-reduced-motion:reduce){#shell #walk-pad i{transition:none}}
 
@@ -328,6 +328,9 @@
 }
 #turn-lesson{right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--bottom) + clamp(78px,25vw,104px) + 23px)}
 #walk-lesson{display:none;bottom:calc(100% + 11px);right:-5px}
+@media(prefers-reduced-motion:no-preference){
+ #shell[data-phase=Explore][data-walking=true] #first-step{transition:left .26s ease,top .26s ease}
+}
 #shell[data-phase=Explore] #walk-pad:is(.learn-stick,[data-guide=pin]) #walk-lesson{display:block}
 #shell[data-phase=Explore] #walk-pad[data-guide=pin] #walk-lesson{color:#142d41;background:#ffde79}
 #turn-lesson::after,#walk-lesson::after{

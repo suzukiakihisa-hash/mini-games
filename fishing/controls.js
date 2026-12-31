@@ -403,22 +403,31 @@ globalThis.FishingControls = {
     for(const [i,button] of (ui.fishPartButtons||[]).entries())on(button,'click',()=>{if(menu&&!background)FishingNotebookUI.showFishPart(i,ui);});
     if(ui.memories)on(ui.memories,'change',()=>{if(menu&&!background&&!state?.catchReady)send('ReadCatch',ui.memories.value);});
     function movement(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;const n=Math.hypot(x,y);if(n<.01)x=y=0;else if(n>1){x/=n;y/=n;}const value=x.toFixed(3)+','+y.toFixed(3);if(value!==lastMove){lastMove=value;send('MoveInput',value);}}
-    // A held stroke keeps its bearing through the camera pan. Rebase on
-    // the next change of direction, even when the thumb never lifts.
+    // A held thumb keeps its screen direction as the camera rounds the quay.
+    // Retain the actual contact rather than the previous ground direction.
+    let refreshKeys=null;
     function moveAt(event){
       if(!moveOrigin||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
       let x=event.clientX-moveOrigin.x,y=moveOrigin.y-event.clientY;
+      // Do not require a child to retrace a long drag beyond the stick
+      // before a reversal counts. Keep the neutral zone at the pad centre.
+      const reach=Math.hypot(x,y);
+      if(moveOrigin.onPad&&reach>54){
+        moveOrigin.x+=x*(1-44/reach);moveOrigin.y-=y*(1-44/reach);
+        x*=44/reach;y*=44/reach;
+      }
+      if(moveOrigin.onPad&&Math.hypot(event.clientX-moveOrigin.px,event.clientY-moveOrigin.py)<12){
+        moveOrigin.x=moveOrigin.px;moveOrigin.y=moveOrigin.py;
+        x=event.clientX-moveOrigin.x;y=moveOrigin.y-event.clientY;
+      }
       const speed=Math.min(1,Math.max(0,(Math.hypot(x,y)-6)/38));
       const pad=ui.pad;
       if(speed>0 && pad?.dataset) delete pad.dataset.guide;
     const pixels=Math.max(1,Math.hypot(x,y));
     pad?.style?.setProperty?.('--wx',x/pixels*speed*41+'%');
     pad?.style?.setProperty?.('--wy',-y/pixels*speed*41+'%');
-    const dot=moveOrigin.dirX*x+moveOrigin.dirY*y;
-      if(speed===0 || dot<pixels*.70){
-        if(state.walkAxes)moveOrigin.axes=state.walkAxes;
-        moveOrigin.dirX=x/pixels;moveOrigin.dirY=y/pixels;
-      }
+      moveOrigin.contact={clientX:event.clientX,clientY:event.clientY};
+      if(state.walkAxes)moveOrigin.axes=state.walkAxes;
       const basis=moveOrigin.axes;
       if(basis&&basis.x*basis.w-basis.y*basis.z>.00001){
         // Aim along the painted path on the tilted ground, including at the
@@ -452,8 +461,8 @@ globalThis.FishingControls = {
             }
           }
           const onPad=pad?.width>0&&Math.abs(pad.height-pad.width)<4&&Math.hypot(event.clientX-px,event.clientY-py)<=pad.width*.53;
-          moveOrigin={x:onPad?px:event.clientX,y:onPad?py:event.clientY,width:rect.width,height:rect.height,
-                      axes:state.walkAxes,viewportWidth:window.innerWidth,dirX:0,dirY:0};
+          moveOrigin={onPad,px,py,x:onPad?px:event.clientX,y:onPad?py:event.clientY,width:rect.width,height:rect.height,
+                      axes:state.walkAxes,viewportWidth:window.innerWidth,contact:null};
           target.setPointerCapture?.(movePointer);
           moveAt(event);
         });
@@ -461,7 +470,15 @@ globalThis.FishingControls = {
         for(const name of ['pointerup','pointercancel','lostpointercapture'])on(target,name,event=>{if(target===moveTarget&&event.pointerId===movePointer)stopMove();});
       }
       const directionKeys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'];
-      function keys(){movement((moveKeys.has('KeyD')||moveKeys.has('ArrowRight')?1:0)-(moveKeys.has('KeyA')||moveKeys.has('ArrowLeft')?1:0),(moveKeys.has('KeyW')||moveKeys.has('ArrowUp')?1:0)-(moveKeys.has('KeyS')||moveKeys.has('ArrowDown')?1:0));}
+      function keys(){
+        const x=(moveKeys.has('KeyD')||moveKeys.has('ArrowRight')?1:0)-(moveKeys.has('KeyA')||moveKeys.has('ArrowLeft')?1:0);
+        const y=(moveKeys.has('KeyW')||moveKeys.has('ArrowUp')?1:0)-(moveKeys.has('KeyS')||moveKeys.has('ArrowDown')?1:0);
+        const a=state.walkAxes,r=ui.canvas.getBoundingClientRect();
+        if(!a||!r.width||!r.height||a.x*a.w-a.y*a.z<=.00001)return movement(x,y);
+        const u=a.w*x/r.width-a.z*y/r.height,v=a.x*y/r.height-a.y*x/r.width,n=Math.hypot(u,v);
+        movement(n?u/n:0,n?v/n:0);
+      }
+      refreshKeys=keys;
       on(window,'keydown',event=>{if(locked()||state?.phase!=='Explore'||movePointer!==null||event.altKey||event.ctrlKey||event.metaKey||event.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName)||!directionKeys.includes(event.code))return;event.preventDefault();if(moveKeys.has(event.code))return;moveKeys.add(event.code);keys();});
       on(window,'keyup',event=>{if(!moveKeys.delete(event.code))return;if(moveKeys.size)keys();else movement(0,0);});
     }
@@ -484,6 +501,10 @@ globalThis.FishingControls = {
       if(state.phase!=='Aim'||state.paused)clearCastTap();
       if(state.phase!=='Intro')started=true;
       if(state.phase!=='Explore'||state.paused)stopMove();
+      else if(!locked()){
+        if(movePointer!==null&&moveOrigin?.contact)moveAt(moveOrigin.contact);
+        else if(moveKeys.size)refreshKeys?.();
+      }
       const keepStroke=state.phase==='Reeling'&&!strike&&!justBraked&&!modeChanged&&!manualStrokeBlocked();
       const keepStrike=strike&&(state.phase==='Bite'||sinkingFloat());
       if((state.paused||(!keepStroke&&!keepStrike))&&(active!==null||winding))release();
