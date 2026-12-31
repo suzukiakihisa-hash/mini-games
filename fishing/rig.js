@@ -63,6 +63,9 @@ globalThis.FishingRig = (() => {
       slider.setAttribute('aria-valuetext', side === 0 ? 'まんなか' : (side < 0 ? '左' : '右') + Math.abs(side));
       send('AimRig', side / 100);
     });
+    slider.addEventListener('change', () => {
+      if (ready('Aim')) player.SendMessage('FishingMobileGame', 'RememberRigAim');
+    });
     // Only PrimaryDown or a fresh tap at the water commits a cast.
     byId('view').insertAdjacentHTML('beforeend',
       '<div id="rig-feet" aria-hidden="true" hidden></div>' +
@@ -75,6 +78,20 @@ globalThis.FishingRig = (() => {
     if (node.hidden) return;
     node.style.left = (x * 100).toFixed(2) + '%';
     node.style.top = (y * 100).toFixed(2) + '%';
+  }
+  function placeAim(value, visible) {
+    const {x, y} = value.rigScreen || {};
+    // The angler and reel occupy the right side of the two quay cameras.
+    // Keep the chevron on visible water. A side-facing arrow points beyond
+    // that boundary without changing the actual drop point or the slider.
+    const left = .06;
+    const right = y > .34 && y < .75 ? .48 : .94;
+    place(marker, visible, Math.min(right, Math.max(left, x)), y);
+    if (!marker.hidden) {
+      const rotation = x < left ? '90deg' : x > right ? '-90deg' : '';
+      const arrow = marker.firstElementChild;
+      if (arrow.style.rotate !== rotation) arrow.style.rotate = rotation;
+    }
   }
   function hint(value) {
     if (!quay(value.region)) return;
@@ -92,9 +109,12 @@ globalThis.FishingRig = (() => {
     const aim = quay(value.region) && value.phase === 'Aim';
     const preparing = quay(value.region) && value.phase === 'Preparing';
     const atWater = quay(value.region) && value.phase === 'Explore' && value.canPrepare;
-    if (aim && (current?.phase !== 'Aim' || !quay(current.region))) {
-      slider.value = '0';
-      slider.setAttribute('aria-valuetext', 'まんなか');
+    // Restore the offset from the active fishing seat, not a stale DOM value.
+    // Do not move the thumb during a drag in response to an earlier frame.
+    if (aim && (current?.phase !== 'Aim' || current.region!==value.region || current.point!==value.point)) {
+      const side = Math.round(100 * (value.rigSide || 0));
+      slider.value = String(side);
+      slider.setAttribute('aria-valuetext', side === 0 ? 'まんなか' : (side < 0 ? '左' : '右') + Math.abs(side));
     }
     if (!preparing || value.paused) swipe = null;
     current = value;
@@ -102,7 +122,7 @@ globalThis.FishingRig = (() => {
     picker.hidden = !preparing;
     byId('rig-aim').hidden = !aim;
     place(feet, atWater && !value.paused, value.walkX, value.walkY);
-    place(marker, aim && !value.paused && value.phaseAge >= .35, value.rigScreen?.x, value.rigScreen?.y);
+    placeAim(value, aim && !value.paused && value.phaseAge >= .35);
     label(ui.exploreAgain, aim ? 'しかけ' : preparing ? 'もどる' : '歩いてさがす');
     label(ui.help, preparing ? 'ヒント' : '深さを きく');
     if (value.phase === 'Preparing') ui.outfit.disabled = value.paused;

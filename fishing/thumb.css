@@ -279,3 +279,42 @@
     animation:none;transform:rotate(calc(var(--reel-angle) - 225deg))
   }
 }
+
+/* 0.84 Keep the thumb's home position free at every berth. */
+#shell[data-phase=Explore] #walk-pad{
+ display:grid;place-items:center;position:absolute;pointer-events:none;z-index:2;
+ right:max(4%,env(safe-area-inset-right,0px));bottom:calc(var(--bottom) + 14px);
+ width:clamp(76px,23%,102px);aspect-ratio:1;border-radius:50%;background:#062a4bb8;
+ border:1.5px solid #e0efff;box-shadow:0 3px 10px #14263b42,inset 0 1px 8px #2b6a92
+}
+#shell[data-phase=Explore] #walk-pad i{transform:translate(var(--wx,0),var(--wy,0));transition:transform 65ms linear}
+#shell[data-phase=Explore][data-region] #primary{
+ left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bottom) + 12px);
+ width:min(35%,140px);height:55px;line-height:1.2;font-size:clamp(14px,4vw,17px);border-radius:19px;padding:4px
+}
+#shell[data-phase=Explore][data-region][data-promenade]:has(#drawer[hidden]) #menu[aria-expanded=false]{
+ left:max(10px,env(safe-area-inset-left,0px));width:76px;min-width:0
+}
+#shell[data-phase=Explore] #primary:disabled{visibility:hidden}
+#shell[data-phase=Explore] #city-look[aria-pressed=false]{bottom:calc(var(--bottom) + 69px);left:10px}
+#shell #rig-feet{display:none}
+#shell #rig-mark{border:0;box-shadow:none;background:none;transform:translate(-50%,-50%);width:24px;height:20px}
+#shell #rig-mark i{border-radius:1px;border:solid #ffea94;border-width:0 3px 3px 0;width:10px;height:10px;
+  transform:rotate(45deg);background:none;box-shadow:none;filter:drop-shadow(0 1px 2px #143752)}
+#shell #rig-mark.in-reach i{border-color:white}
+#shell[data-phase=Reeling][data-region] #primary.reeling{width:clamp(78px,25vw,104px);height:auto;max-width:26vw;aspect-ratio:1}
+#shell #primary.reeling.reverse{border-color:#ffd281}
+#shell[data-phase=Reeling][data-region] #fish-cue{
+ left:clamp(var(--cue-inset, min(48%,110px)),var(--fish-x,50%),calc(100% - var(--cue-inset, min(48%,110px))));
+ max-width:calc(100% - 20px);box-sizing:border-box
+}
+#shell:is([data-phase=Bite],[data-phase=Nibble]) #signal.bite{pointer-events:auto;touch-action:none;cursor:pointer}
+#shell[data-phase=Miss] #hint-row.guide-speech{max-width:min(98%,365px);white-space:normal}
+#shell[data-phase=Miss] #hint{font-size:clamp(14px,4vw,17px);line-height:1.42;white-space:pre-line}
+#quiet-start{position:absolute;z-index:5;bottom:calc(var(--bottom) + 9% + 76px);left:50%;transform:translateX(-50%);
+ font-size:14px;color:white;background:#073753e8;border:1px solid #ffffffad;padding:8px 16px;border-radius:24px;
+ min-height:44px;white-space:nowrap}
+#shell:not([data-phase=Intro]) #quiet-start{display:none}
+#shell[data-phase=Intro] #view{background:#3678ad url(cover.jpg?v=084) center 44% / cover no-repeat}
+#shell[data-phase=Intro] #unity-canvas{opacity:0}
+@media(prefers-reduced-motion:reduce){#shell #walk-pad i{transition:none}}

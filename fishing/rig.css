@@ -87,10 +87,19 @@
 }
 #shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-tag svg,
 #shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-tag::after { display:none }
-#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-frame {
-  border:1.5px dashed #fff1b9cf; box-shadow:none;
+/* Keep the large tap area. Two broken crests leave the school unobscured. */
+#shell[data-phase=Aim] .cast-frame {
+  border:none; box-shadow:none; background:none; inset:18% 9%;
 }
-#shell:is([data-region="0"],[data-region="7"])[data-phase=Aim] .cast-frame::after { display:none }
+#shell[data-phase=Aim] .cast-frame::before,
+#shell[data-phase=Aim] .cast-frame::after {
+  content:""; position:absolute; inset:0; border:2px solid transparent;
+  border-bottom-color:#e2faf7; border-radius:50%; animation:none;
+  filter:drop-shadow(0 1px 1px #114657a0);
+}
+#shell[data-phase=Aim] .cast-frame::after {
+  inset:16% 20% 15%; border-bottom-color:#a1e7efcf;
+}
 #rig-mark,#rig-feet {
   pointer-events:none; position:absolute; z-index:2; transform:translate(-50%,-50%);
   border-radius:50%;

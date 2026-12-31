@@ -43,7 +43,7 @@ globalThis.FishingControls = {
     let steerDistance=0,tempo=1,sentTempo=null,sentAt=0,reelDeadline=null;
     // Only an input that begins on the real bite may strike. Consume the full
     // contact, including its release, before the reel can receive a stroke.
-    const strikeMs=420, tapRadius=16, flickRise=20;
+    const strikeMs=480, tapRadius=16, flickRise=20;
     let strike=null;
     function strikeMotion(event){
       const dx=(event.clientX??0)-strike.x, up=strike.y-(event.clientY??0);
@@ -123,6 +123,23 @@ globalThis.FishingControls = {
         }
         const dx=x-reelPoint.x,dy=y-reelPoint.y,travel=Math.hypot(dx,dy);
         if(travel<(winding||distance>0?3:4))return;
+        // Screen Y grows down. A negative angular step around the handle is
+        // reverse motion. A straight swipe and a stroke through the hub keep
+        // working for a beginner, as does the free crank on the water.
+        if(reelPoint.hub){
+          const ax=reelPoint.x-reelPoint.hub.x,ay=reelPoint.y-reelPoint.hub.y;
+          const bx=x-reelPoint.hub.x,by=y-reelPoint.hub.y;
+          const r=Math.hypot(ax,ay),r2=Math.hypot(bx,by);
+          const turn=Math.atan2(ax*by-ay*bx,ax*bx+ay*by);
+          if(r>8&&r2>8&&turn<-.065&&Math.abs(turn)<2.65){
+            distance=0;lastMotion=null;
+            reelPoint.x=x;reelPoint.y=y;reelPoint.time=motion.timeStamp;
+            stopWinding(motion,false);
+            ui.primary.classList.add('reverse');
+            return;
+          }
+          ui.primary.classList.remove('reverse');
+        }
         reelPoint.x=x;reelPoint.y=y;distance+=travel;lastMotion=motion;
         // A deliberate lean can span multiple samples on a high-refresh display.
         if(!state.warning||Math.abs(dx)<=Math.abs(dy)*1.8)steerDistance=0;
@@ -146,21 +163,31 @@ globalThis.FishingControls = {
         if(typeof id==='number'&&target?.hasPointerCapture?.(id))target.releasePointerCapture(id);
       }
       stopWinding(event,voluntary);
-      ui.primary.classList.remove('reel-touch');
+      ui.primary.classList.remove('reel-touch');ui.primary.classList.remove('reverse');
       lastRod=0;ui.primary.style?.setProperty('--rod','0');ui.primary.classList.remove('pressed');
     }
     const sinkingFloat=()=>state?.phase==='Nibble' && !!state.strikeReady;
     const workingWater=()=>state?.phase==='Waiting' && !!state.waterAction;
-    function sync(){if(!state)return;ui.primary.disabled=inactive()||!!state.walking||(state.manualWalking&&state.phase==='Explore'&&!state.canPrepare)||(!workingWater()&&!sinkingFloat()&&['Casting','Waiting','Nibble','Landing','Measuring','Catch'].includes(state.phase));}
+    function sync(){if(!state)return;ui.primary.disabled=inactive()||(state.phase==='Miss'&&state.phaseAge<.65)||!!state.walking||(state.manualWalking&&state.phase==='Explore'&&!state.canPrepare)||(!workingWater()&&!sinkingFloat()&&['Casting','Waiting','Nibble','Landing','Measuring','Catch'].includes(state.phase));}
     function bindRodSurface(target){
       on(target,'pointerdown',event=>{
+        // Do not change the layout under a held finger. In Explore the new
+        // notebook button can otherwise receive the same touch on release.
+        if(target===ui.primary&&state?.phase==='Explore')return;
+        if(target===ui.strikeCue&&state?.phase!=='Bite'&&!sinkingFloat())return;
         if(target===ui.canvas&&!workingWater()&&!sinkingFloat()&&!['Bite','Reeling'].includes(state?.phase))return;
         if(!started||locked()||ui.primary.disabled||active!==null||movePointer!==null||moveKeys.size>0||event.isPrimary===false||(event.pointerType==='mouse'&&event.button!==0))return;
         if(state.phase==='Reeling'&&manualStrokeBlocked())return;
         event.preventDefault();active=event.pointerId;pressTarget=target;lastRod=0;
         reelPoint={x:event.clientX,y:event.clientY,time:event.timeStamp};
         target.setPointerCapture?.(active);
-        if(state.phase==='Reeling'){ui.primary.classList.add('reel-touch');return;}
+        if(state.phase==='Reeling'){
+          if(target===ui.primary&&target.getBoundingClientRect){
+            const r=target.getBoundingClientRect();
+            if(r.width&&r.height&&Math.abs(r.width-r.height)<.2*r.width)reelPoint.hub={x:r.left+r.width/2,y:r.top+r.height/2};
+          }
+          ui.primary.classList.add('reel-touch');return;
+        }
         if(state.phase==='Bite'||sinkingFloat()){
           strike={x:event.clientX??0,y:event.clientY??0,start:event.timeStamp??Date.now(),travel:0,flick:false};
           ui.primary.classList.add('pressed');return;
@@ -187,9 +214,14 @@ globalThis.FishingControls = {
     }
     bindRodSurface(ui.primary);
     bindRodSurface(ui.canvas);
+    if(ui.strikeCue)bindRodSurface(ui.strikeCue);
     on(ui.primary,'click',event=>{
       if(!state||background||menu)return;
       if(!started){started=true;send('StartGame');return;}
+      if(state.phase==='Explore'&&event.detail>0&&!locked()&&!ui.primary.disabled&&
+         movePointer===null&&!moveKeys.size&&state.canPrepare){
+        send('PrimaryDown');send('PrimaryUp');return;
+      }
       if(event.detail===0&&!locked()&&!ui.primary.disabled){
         if(state.phase==='Reeling'){if(!manualStrokeBlocked()&&active===null)turnReel(70,event);}
         else {send('PrimaryDown');send('PrimaryUp');}
@@ -367,8 +399,8 @@ globalThis.FishingControls = {
     for(const [i,button] of (ui.fishPartButtons||[]).entries())on(button,'click',()=>{if(menu&&!background)FishingNotebookUI.showFishPart(i,ui);});
     if(ui.memories)on(ui.memories,'change',()=>{if(menu&&!background&&!state?.catchReady)send('ReadCatch',ui.memories.value);});
     function movement(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;const n=Math.hypot(x,y);if(n<.01)x=y=0;else if(n>1){x/=n;y/=n;}const value=x.toFixed(3)+','+y.toFixed(3);if(value!==lastMove){lastMove=value;send('MoveInput',value);}}
-    // The first touch is neutral anywhere on the play surface; its screen axes
-    // stay fixed even when the camera follows the walking character.
+    // A held stroke keeps its bearing through the camera pan. Rebase on
+    // the next change of direction, even when the thumb never lifts.
     function moveAt(event){
       if(!moveOrigin||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
       let x=event.clientX-moveOrigin.x,y=moveOrigin.y-event.clientY;
@@ -377,7 +409,12 @@ globalThis.FishingControls = {
     const pixels=Math.max(1,Math.hypot(x,y));
     pad?.style?.setProperty?.('--wx',x/pixels*speed*41+'%');
     pad?.style?.setProperty?.('--wy',-y/pixels*speed*41+'%');
-    const basis=moveOrigin.axes;
+    const dot=moveOrigin.dirX*x+moveOrigin.dirY*y;
+      if(speed===0 || dot<pixels*.70){
+        if(state.walkAxes)moveOrigin.axes=state.walkAxes;
+        moveOrigin.dirX=x/pixels;moveOrigin.dirY=y/pixels;
+      }
+      const basis=moveOrigin.axes;
       if(basis&&basis.x*basis.w-basis.y*basis.z>.00001){
         // Aim along the painted path on the tilted ground, including at the
         // edges of a tall screen. Preserve the original screen-space push strength.
@@ -391,13 +428,19 @@ globalThis.FishingControls = {
     {
       for(const target of [ui.canvas]){
         on(target,'pointerdown',event=>{
+          if(started&&!locked()&&state?.phase==='Explore'&&event.isPrimary===true&&
+             (event.pointerType!=='mouse'||event.button===0)&&(movePointer!==null||active!==null))release();
           if(!started||locked()||state?.phase!=='Explore'||active!==null||movePointer!==null||moveKeys.size>0||event.isPrimary===false||
              (event.pointerType==='mouse'&&event.button!==0)||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
           const rect=target.getBoundingClientRect();
           if(rect.width<=0||rect.height<=0)return;
           event.preventDefault();
           movePointer=event.pointerId;moveTarget=target;
-          moveOrigin={x:event.clientX,y:event.clientY,width:rect.width,height:rect.height,axes:state.walkAxes};
+          const pad=ui.pad?.getBoundingClientRect?.();
+          const px=pad?.left+pad?.width/2,py=pad?.top+pad?.height/2;
+          const onPad=pad?.width>0&&Math.abs(pad.height-pad.width)<4&&Math.hypot(event.clientX-px,event.clientY-py)<=pad.width*.53;
+          moveOrigin={x:onPad?px:event.clientX,y:onPad?py:event.clientY,width:rect.width,height:rect.height,
+                      axes:state.walkAxes,viewportWidth:window.innerWidth,dirX:0,dirY:0};
           target.setPointerCapture?.(movePointer);
           moveAt(event);
         });
@@ -413,8 +456,13 @@ globalThis.FishingControls = {
     const resume=()=>{if(document.hidden)return;background=false;send('Resume');sync();};
     on(document,'visibilitychange',()=>document.hidden?suspend():resume());
     on(window,'blur',suspend);on(window,'pagehide',suspend);on(window,'focus',resume);on(window,'pageshow',resume);
-    on(window,'resize',release);on(window,'orientationchange',release);
-    return {release,update(value){
+    // A browser toolbar can resize the viewport in mid-drag. Do not orphan
+    // the active touch. A lost pointer, pause or rotation still stops it.
+    function viewportChanged(){
+      if(movePointer===null||!moveOrigin?.viewportWidth||window.innerWidth!==moveOrigin.viewportWidth)release();
+    }
+    on(window,'resize',viewportChanged);on(window,'orientationchange',release);
+    return {release,viewportChanged,update(value){
       const justBraked=value.safetyStop&&!state?.safetyStop;
       const modeChanged=state?.phase==='Reeling'&&state.reelMode!==value.reelMode;
       if(!value.warning)steerDistance=0;
