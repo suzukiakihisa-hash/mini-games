@@ -136,7 +136,7 @@ globalThis.FishingProfiles = (() => {
     screen.id='profile-screen';
     screen.setAttribute('aria-labelledby','profile-title');
     screen.innerHTML=scene()+'<div class="log-sheet">'+
-      '<h2 id="profile-title">だれの手帳で遊ぶ？</h2><small id="profile-version">v0.86</small>'+
+      '<h2 id="profile-title">だれの手帳で遊ぶ？</h2><small id="profile-version">v0.87</small>'+
       '<div id="profile-pick"><div id="profile-list"></div>'+
       '<button type="button" id="profile-quick" class="log-go">すぐに はじめる</button>'+
       '<button type="button" id="profile-new">名前をつけて手帳をつくる</button>'+
@@ -219,7 +219,7 @@ globalThis.FishingProfiles = (() => {
   }
   function scene(){
     return '<div class="log-sky">'+
-      '<img src="cover.jpg?v=086" alt="" fetchpriority="high">'+
+      '<img src="cover.jpg?v=087" alt="" fetchpriority="high">'+
       '<strong><svg viewBox="0 0 56 64" aria-hidden="true">'+
       '<g transform="rotate(22 28 32)" stroke="#103962" stroke-width="3">'+
       '<path d="M28 2v12m0 36v10" stroke-linecap="round"/>'+

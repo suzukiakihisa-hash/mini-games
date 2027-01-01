@@ -315,9 +315,45 @@
  font-size:14px;color:white;background:#073753e8;border:1px solid #ffffffad;padding:8px 16px;border-radius:24px;
  min-height:44px;white-space:nowrap}
 #shell:not([data-phase=Intro]) #quiet-start{display:none}
-#shell[data-phase=Intro] #view{background:#3678ad url(cover.jpg?v=086) center 44% / cover no-repeat}
+#shell[data-phase=Intro] #view{background:#3678ad url(cover.jpg?v=087) center 44% / cover no-repeat}
 #shell[data-phase=Intro] #unity-canvas{opacity:0}
 @media(prefers-reduced-motion:reduce){#shell #walk-pad i{transition:none}}
+
+/* From the catch receipt, open the same notebook closer to the thumb.
+   Ordinary tabs keep the full page and the tackle shop is still scrollable. */
+#shell[data-phase=AfterCatch] #drawer[data-choose-fish=true]:has(#gear-page:not([hidden])){
+ max-height:min(clamp(365px,44%,378px),calc(100% - var(--top) - var(--bottom) - 96px));
+ padding:12px 14px;scroll-padding-top:64px
+}
+#drawer[data-choose-fish=true] #book-tabs{top:-12px}
+#drawer[data-choose-fish=true] h2{font-size:15px;margin:0 0 3px}
+#drawer[data-choose-fish=true] #outing-title{margin-top:4px;font-size:18px}
+#drawer[data-choose-fish=true] #outing-more summary{min-height:44px;line-height:1.4}
+#drawer[data-choose-fish=true] #outing-board button{min-height:66px;margin-block:4px;padding:6px 9px}
+
+@media(max-width:360px){
+ /* Keep the sprite in its atlas cell while making room for the cost. */
+ #drawer[data-choose-fish=true] #outing-board button{
+  grid-template-columns:56px minmax(0,1fr);column-gap:5px;padding-inline:7px
+ }
+ #drawer[data-choose-fish=true] #outing-board button .outing-fish{margin-left:-6px;transform:scale(.85)}
+ #drawer[data-choose-fish=true] #outing-board button small{text-wrap:balance}
+}
+/* Keep the two next steps side by side for short and long rewards alike. */
+#shell[data-phase=AfterCatch] #journey-result:not([hidden]):has(#field-note-picture[hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px
+}
+#shell[data-phase=AfterCatch] #journey-result :is(h2,p,#trip-coins){grid-column:1/-1;margin:0}
+#shell[data-phase=AfterCatch] #trip-coins{justify-self:start}
+#shell[data-phase=AfterCatch] #journey-result :is(#next-quest,#return-home){
+ margin:1px 0 0;padding:5px 3px;min-height:44px;font-size:clamp(13px,3.8vw,16px);line-height:1.25
+}
+#shell[data-phase=AfterCatch] #journey-result #return-home{background:#ebf1ed;border:1px solid #c5d9d3}
+#shell[data-phase=AfterCatch] #primary[data-gesture=cast]{word-break:keep-all;text-wrap:balance;gap:3px;padding:4px}
+@media(max-width:360px){
+ #shell[data-phase=AfterCatch] #primary[data-gesture=cast]::before{width:26px;height:26px;flex-basis:26px}
+ #shell[data-phase=AfterCatch] #journey-result:not([hidden]):has(#field-note-picture[hidden]){gap:1px 4px}
+}
 
 /* Teach one gesture close to the thumb. These labels never take a touch. */
 #turn-lesson,#walk-lesson{
@@ -328,10 +364,13 @@
 }
 #turn-lesson{right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--bottom) + clamp(78px,25vw,104px) + 23px)}
 #walk-lesson{display:none;bottom:calc(100% + 11px);right:-5px}
-@media(prefers-reduced-motion:no-preference){
- #shell[data-phase=Explore][data-walking=true] #first-step{transition:left .26s ease,top .26s ease}
-}
+/* The bearing is already filtered. Interpolating left/top would drag
+   the pin across faces between two valid locations during a turn. */
 #shell[data-phase=Explore] #walk-pad:is(.learn-stick,[data-guide=pin]) #walk-lesson{display:block}
+#shell[data-phase=Explore] #walk-pad.lift-here #walk-lesson{
+ display:block;color:#103949;background:#fff2b5;border-color:#fff
+}
+#shell[data-phase=Explore] #walk-pad.lift-here{border-color:#fff6bc;box-shadow:0 0 0 3px #ffd05a}
 #shell[data-phase=Explore] #walk-pad[data-guide=pin] #walk-lesson{color:#142d41;background:#ffde79}
 #turn-lesson::after,#walk-lesson::after{
  content:'';position:absolute;right:42px;top:100%;border:7px solid transparent;border-top-color:#fff9d8
@@ -351,7 +390,21 @@
  #shell[data-phase=Explore] #walk-pad[data-guide=pin] i{animation:teach-slide 1.35s ease-in-out infinite}
  #shell[data-phase=Reeling] #primary.reeling[data-demonstrate=true]::before{animation:crank-example 1.65s linear infinite}
 }
-@keyframes teach-slide{0%,12%,100%{transform:translateY(0)}60%,78%{transform:translateY(-40%)}}
+/* The marker, example slide and live stick share one screen-space bearing. */
+#walk-pad.has-route svg{opacity:.55}
+#walk-pad.has-route::before{
+ content:'';position:absolute;inset:-2px;pointer-events:none;transform:rotate(var(--course));
+ background:linear-gradient(#fff8be 1%,#ffbf22 13%,#f38e16 21%);
+ clip-path:polygon(50% 0,62% 14%,61% 20%,50% 14%,39% 20%,38% 14%)
+}
+@keyframes teach-slide{
+ 0%,12%,100%{transform:rotate(var(--course,0deg)) translateY(0) rotate(calc(-1 * var(--course,0deg)))}
+ 60%,78%{transform:rotate(var(--course,0deg)) translateY(-53%) rotate(calc(-1 * var(--course,0deg)))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #shell[data-arrived=true] #primary:enabled{animation:berth-ready .82s ease-out 2}
+}
+@keyframes berth-ready{from{box-shadow:0 3px #985624,0 0 0 0 #fff5a9}to{box-shadow:0 3px #985624,0 0 0 10px #fff5a900}}
 #shell[data-phase=Reeling][data-region] #primary.reeling.wind-ready:not(.winding){
  opacity:1;filter:none;background:radial-gradient(circle,#246c68ed,#07534de8);
  border:2px solid #c1ffea;box-shadow:0 1px 5px #07303b88,inset 0 0 0 3px #279a8966

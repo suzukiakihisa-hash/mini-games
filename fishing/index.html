@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ぼくのつり旅 — 関東の水辺</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5579'/%3E%3Cpath d='M4 10L10 14Q19 5 29 16Q19 27 10 18L4 22Z' fill='%23ffde7b'/%3E%3Ccircle cx='22' cy='15' r='1.8' fill='%230b5579'/%3E%3C/svg%3E">
-<link rel="preload" as="image" fetchpriority="high" href="cover.jpg?v=086">
-<link rel="stylesheet" href="hud.css?v=086"><link rel="stylesheet" href="thumb.css?v=086"><link rel="stylesheet" href="rig.css?v=086"><link rel="stylesheet" href="notebooks.css?v=086"><link rel="preload" as="image" fetchpriority="low" href="outing-fish.png?v=086"></head><body><main id="shell" data-phase="Intro">
+<link rel="preload" as="image" fetchpriority="high" href="cover.jpg?v=087">
+<link rel="stylesheet" href="hud.css?v=087"><link rel="stylesheet" href="thumb.css?v=087"><link rel="stylesheet" href="rig.css?v=087"><link rel="stylesheet" href="notebooks.css?v=087"><link rel="preload" as="image" fetchpriority="low" href="outing-fish.png?v=087"></head><body><main id="shell" data-phase="Intro">
 <div id="view"><div id="lens-wash" aria-hidden="true"></div><canvas id="unity-canvas" tabindex="0" aria-label="歩いて釣り場を探し、魚影を狙うプレー画面"></canvas>
   <div id="fish-cue" hidden aria-hidden="true">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -14,7 +14,7 @@
   <div id="water-cue" hidden aria-hidden="true"><svg viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 32c-11-7 9-12 1-19V6m-5 5 5-6 5 6" stroke-width="3"/><circle cx="16" cy="32" r="2" fill="currentColor" stroke="none"/></svg><span id="water-verb"></span></div>
 </div>
 <button id="quiet-start" type="button" aria-pressed="false" disabled>音を消す</button>
-<header id="heading"><h1><span id="trip-heading">ぼくのつり旅</span> <small>0.86</small></h1><p id="place"></p><div id="hint-row"><span id="hint-portrait" class="guide-portrait" aria-hidden="true" hidden><img src="guide-portrait.png" alt="" width="144" height="144"><i></i></span><div class="guide-line"><span id="hint-speaker" class="speaker" hidden>あんない役</span><p id="hint">水辺を準備しています</p></div></div><div id="signal" hidden aria-hidden="true"></div><p id="warning" role="alert" hidden></p></header>
+<header id="heading"><h1><span id="trip-heading">ぼくのつり旅</span> <small>0.87</small></h1><p id="place"></p><div id="hint-row"><span id="hint-portrait" class="guide-portrait" aria-hidden="true" hidden><img src="guide-portrait.png" alt="" width="144" height="144"><i></i></span><div class="guide-line"><span id="hint-speaker" class="speaker" hidden>あんない役</span><p id="hint">水辺を準備しています</p></div></div><div id="signal" hidden aria-hidden="true"></div><p id="warning" role="alert" hidden></p></header>
 <div id="catch-joy" aria-hidden="true"><span>つれた！</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="walk-pad" aria-hidden="true"><span id="walk-lesson">上へ スライド</span><svg viewBox="0 0 100 100" fill="white"><path d="M44 14L50 5L56 14ZM44 86L50 95L56 86ZM14 44L5 50L14 56ZM86 44L95 50L86 56Z"/></svg><i></i></div>
 <div id="turn-lesson" hidden>右に くるくる！</div>
@@ -113,7 +113,7 @@
   <path stroke="#fffdf2" stroke-width="1" fill="none" d="M14 30l20-19 34 19M19 30l15-16 25 16M24 30l10-13 16 13"/>
   <path stroke="#b3eadf" stroke-width="1.5" d="M17 45h11m1-4h15m2 7h14m3-5h11m-48 7h8"/>
 </svg></div>
-<button id="region-3" data-water="川"></button><button id="region-5" data-water="船"></button><button id="region-6" data-water="海外"></button></div><figure id="shore-plan"><svg viewBox="0 0 300 108" aria-hidden="true"><use id="shore-drawing" href="water-maps.svg?v=086#water-0"></use><g id="shore-mark-0" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">1</text></g><g id="shore-mark-1" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">2</text></g><g id="shore-mark-2" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">3</text></g></svg><figcaption id="shore-caption"></figcaption><div id="shore-key" aria-label="略図の釣り場所"><button id="shore-key-0" type="button" disabled></button><button id="shore-key-1" type="button" disabled></button><button id="shore-key-2" type="button" disabled></button></div></figure><section id="spot-book" hidden><h3>見つけた釣り場に すぐ行く</h3><div id="visited-spots"></div></section><p id="map-fish"></p><p id="map-goal"></p>
+<button id="region-3" data-water="川"></button><button id="region-5" data-water="船"></button><button id="region-6" data-water="海外"></button></div><figure id="shore-plan"><svg viewBox="0 0 300 108" aria-hidden="true"><use id="shore-drawing" href="water-maps.svg?v=087#water-0"></use><g id="shore-mark-0" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">1</text></g><g id="shore-mark-1" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">2</text></g><g id="shore-mark-2" class="shore-mark"><circle r="9"></circle><text text-anchor="middle" y="4">3</text></g></svg><figcaption id="shore-caption"></figcaption><div id="shore-key" aria-label="略図の釣り場所"><button id="shore-key-0" type="button" disabled></button><button id="shore-key-1" type="button" disabled></button><button id="shore-key-2" type="button" disabled></button></div></figure><section id="spot-book" hidden><h3>見つけた釣り場に すぐ行く</h3><div id="visited-spots"></div></section><p id="map-fish"></p><p id="map-goal"></p>
 <details id="map-detail"><summary id="map-summary">関東の地図でえらぶ</summary><div id="map-sheet"><div id="destination-map" aria-label="関東の水辺の略図">
 <svg class="port-chart" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true">
   <rect width="320" height="200" fill="#bddfe6"/>
@@ -144,7 +144,7 @@
 <div id="decisions" aria-describedby="catch-credit"><button id="release">海へリリース</button><button id="keep">持ち帰る</button><button id="sell">市場で売る</button></div></div>
 <div id="fight" class="sr-only" hidden><div id="fight-line"><span id="fight-cue">糸のはり</span><span id="distance"></span></div><div id="load" role="meter" aria-label="糸の張り" aria-valuemin="0" aria-valuemax="100"><span></span></div></div>
 <button id="explore-again" hidden>歩いてさがす</button><label id="cast-depth" hidden><span id="depth-memory"></span><select id="cast-depth-choice" aria-label="次の一投のタナ"><option value="2">タナ　2 m</option><option value="4">タナ　4 m</option><option value="6">タナ　6 m</option></select></label><button id="primary" disabled>読みこみ中</button></section>
-</main><script src="notebooks.js?v=086"></script><script src="rig.js?v=086"></script><script src="thumb.js?v=086"></script><script src="controls.js?v=086"></script><script src="feedback.js?v=086"></script><script src="notebook.js?v=086"></script><script src="water-audio.js?v=086"></script><script src="guide-voice.js?v=086"></script><script>
+</main><script src="notebooks.js?v=087"></script><script src="rig.js?v=087"></script><script src="thumb.js?v=087"></script><script src="controls.js?v=087"></script><script src="feedback.js?v=087"></script><script src="notebook.js?v=087"></script><script src="water-audio.js?v=087"></script><script src="guide-voice.js?v=087"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),shell=$('shell');
 const ui={strikeCue:$('signal'),pad:$('walk-pad'),primary:$('primary'),canvas:$('unity-canvas'),menu:$('menu'),drawer:$('drawer'),sound:$('sound'),retrieve:$('retrieve'),export:$('export'),keep:$('keep'),release:$('release'),sell:$('sell'),outfit:$('outfit-shortcut'),walk:$('walk'),exploreAgain:$('explore-again'),help:$('depth-help'),finish:$('finish-trip'),returnHome:$('return-home'),depths:Array.from($('depths').children),tabs:['records','learn','map','gear'].map(x=>$(x+'-tab')),pages:['records','learn','map','gear'].map(x=>$(x+'-page')),city:$('city-look'),regionButtons:[0,1,2,3,4,5,6,7].map(x=>$('region-'+x)),markers:[0,1,2,3,4,5,6,7].map(x=>$('pin-'+x)),lessonButtons:[0,1,2,3].map(x=>$('lesson-'+x)),fishPartButtons:[0,1,2].map(x=>$('fish-part-'+x)),memories:$('catch-memories'),fishNote:$('fish-part-note'),fishScutes:$('fish-scutes')};
@@ -287,7 +287,7 @@ ui.castTarget=$('cast-target');ui.nextQuest=$('next-quest');ui.outings=$('outing
 ui.castDepth=$('cast-depth-choice');ui.autoReel=$('auto-reel');ui.resumeFight=$('resume-fight');
 const shorePixels=[[[62,24],[116,50],[180,24]],[[46,52],[140,67],[238,66]],[[45,23],[150,23],[248,23]],[[47,53],[147,70],[255,97]],[[69,64],[142,51],[216,45]],[[58,65],[151,73],[240,76]],[[144,18],[121,52],[130,89]],[[45,48],[147,48],[244,48]]];
 const shoreNames=['本牧　護岸から橋をわたり、沖の桟橋へ','横須賀　猿島を見ながら 海ぞいの遊歩道へ','市原　長い橋の先で 左右の桟橋にわかれる','多摩川　丸石の河原と 下流へつづく流れ','丹沢湖　山にかこまれた入り江と 永歳橋','相模湾　烏帽子岩を沖に見て 群れをさがす','コナ沖　黒い溶岩の海岸にそって 船を流す','臨港パーク　広い護岸で 投げずに足もとへ'];
-let shoreKey='',drawnRegion=-1,walkedRegion=-1,walkBearing=null,bearingPort=-1,lastBearingTime=0;
+let shoreKey='',drawnRegion=-1,walkedRegion=-1,walkBearing=null,bearingPort=-1,lastBearingTime=0,spokenSector=null,pinSide=0;
 function drawShoreStops(value){
  const region=value.region,current=value.nearFishing||!['Intro','Explore','TripEnd'].includes(value.phase)?value.point:-1;
  const labels=value.pointLabels||[],found=(value.foundMask||0)>>(3*region);
@@ -336,13 +336,13 @@ window.FishingTelemetry=value=>{
  report=value;shell.dataset.guided=String(!!value.guided);shell.setAttribute('data-phase',value.phase);shell.setAttribute('data-phase-age',String(value.phaseAge??0));if(bootSeconds===null)bootSeconds=(performance.now()-bootAt)/1000;
  shell.classList.toggle('staged',value.phase!=='Intro'&&value.phase!=='Explore');
  if(value.phase==='Explore'&&value.walking)walkedRegion=value.region??0;
- const teachWalk=value.phase==='Explore'&&!value.walking&&!value.paused&&!value.nearFishing&&!value.cityView&&!value.nightLook;
+ const teachWalk=value.phase==='Explore'&&!value.walking&&!value.paused&&(!value.nearFishing||value.seekingMark)&&!value.cityView&&!value.nightLook;
  if(!teachWalk)delete ui.pad.dataset.guide;
  ui.pad.classList.toggle('learn-stick',teachWalk&&walkedRegion!==(value.region??0)&&!value.landed);
  const portWalk=value.phase==='Explore'&&[0,7].includes(value.region)&&!value.cityView;
  const rawBearing=Number(value.pathAngle)||0,markTime=performance.now();
- const routeOpen=portWalk&&!value.nearFishing&&!value.paused&&value.firstMarkX>0;
- if(!routeOpen||!value.walking||walkBearing===null||bearingPort!==value.region)walkBearing=rawBearing;
+ const routeOpen=portWalk&&(!value.nearFishing||value.seekingMark)&&!value.paused&&value.firstMarkX>0;
+ if(!routeOpen||!value.walking||walkBearing===null||bearingPort!==value.region||previousReport?.walkGoal!==value.walkGoal)walkBearing=rawBearing;
  else{
    const amount=Math.max(6,Math.min(50,(markTime-lastBearingTime)*.26));
    const change=((rawBearing-walkBearing+540)%360)-180;
@@ -350,17 +350,28 @@ window.FishingTelemetry=value=>{
  }
  lastBearingTime=markTime;bearingPort=value.region;
  const bearing=walkBearing;
- const direction=['上','右上','右','右下','下','左下','左','左上'][(Math.round(bearing/45)+8)%8];
- setText($('walk-lesson'),portWalk?direction+'へ スライド':'指で スライド');
+ // Keep the spoken direction steady on a bend while the dial follows
+ // the true bearing. Never carry a word across a stop or a new target.
+ if(!routeOpen||!value.walking||spokenSector===null||previousReport?.walkGoal!==value.walkGoal||
+    previousReport?.region!==value.region||Math.abs((bearing-spokenSector*45+540)%360-180)>27)
+   spokenSector=(Math.round(bearing/45)+8)%8;
+ const direction=['上','右上','右','右下','下','左下','左','左上'][spokenSector];
+ const liftHere=portWalk&&value.nearFishing&&value.walking&&!value.seekingMark&&!value.paused;
+ ui.pad.classList.toggle('lift-here',!!liftHere);
+ setText($('walk-lesson'),liftHere?'指を はなそう':portWalk?direction+'へ スライド':'指で スライド');
  const needsBait=value.phase==='Preparing'&&value.targets==='';
  const firstStep=$('first-step');
   shell.dataset.promenade=String(!!value.promenade);
   shell.dataset.canPrepare=String(!!value.canPrepare);
  const tip=$('trail-tip');
  const showRoute=routeOpen;
- firstStep.hidden=value.phase!=='Explore'||!!value.paused||!!value.cityView||!!value.nearFishing||
+ ui.pad.classList.toggle('has-route',routeOpen);
+ shell.dataset.arrived=String(!!(portWalk&&value.justFound&&value.canPrepare&&!value.paused));
+ if(routeOpen)ui.pad.style.setProperty('--course',bearing.toFixed(1)+'deg');
+ firstStep.hidden=value.phase!=='Explore'||!!value.paused||!!value.cityView||(!!value.nearFishing&&!showRoute)||
    (!showRoute&&(!!value.walking||!(value.firstMarkX>.1&&value.firstMarkX<.9&&value.firstMarkY>.2&&value.firstMarkY<.85)));
  tip.hidden=!showRoute;
+ if(!showRoute||previousReport?.region!==value.region||previousReport?.walkGoal!==value.walkGoal)pinSide=0;
  if(!firstStep.hidden){
    const footX=Math.max(.1,Math.min(.88,value.walkX??.5));
    let x=value.firstMarkX,y=value.firstMarkY;
@@ -370,12 +381,20 @@ window.FishingTelemetry=value=>{
      const low=Math.abs(bearing)>120;
      const gap=Math.min(.33,.11*(window.innerHeight||640)/Math.max(320,window.innerWidth||390)+.052);
      const friend=value.walkGuideX;
+     const screenH=window.innerHeight||640,screenW=window.innerWidth||390;
      const beyond=Math.abs(sx)<.35&&low;
-     const side=Math.abs(sx)<.06?(footX>.57?-1:1):Math.sign(sx);
+     // A few degrees around straight ahead should not swap shoulders.
+     if(!pinSide||Math.abs(sx)>.13)pinSide=Math.abs(sx)<.06?(footX>.57?-1:1):Math.sign(sx);
+     const side=pinSide;
      x=Math.max(.095,Math.min(.905,footX+side*gap));
      const footY=value.walkY??.72;
      y=low?Math.min(.78,footY+.034):Math.max(.255,Math.min(.69,footY+sy*.32-.073));
      if(value.promenade&&Math.abs(bearing)<56)y=Math.min(y,.36);
+     if(Math.abs(bearing)<22.5&&value.walkHeadY>Math.max(.34,200/screenH)){
+       // With room above the child, show straight ahead as straight ahead.
+       y=Math.min(y,value.walkHeadY-24/screenH);
+       x=Math.max(.095,Math.min(.905,footX+(footY-y)*screenH/screenW*sx/(-sy)));
+     }
      // Behind the child the symbol and chevrons belong on the ground.
      // If the guide stands there, shorten the horizontal offset. Never
      // move a down-left target up into the water to avoid the guide.
@@ -389,15 +408,43 @@ window.FishingTelemetry=value=>{
            x=Math.max(.10,Math.min(.84,footX+side*.173));
          y=Math.min(x>.675?.817:.855,footY+.106);
        }
-     }else if(friend>=0&&Math.abs(x-friend)<.195&&y>.42){
-       if(Math.abs(bearing)<63)y=.398;
-       else x=Math.max(.09,Math.min(.91,footX+side*.175));
+     }else if(friend>=0&&value.walkGuideWidth>0&&Math.abs(x-friend)<value.walkGuideWidth+25/screenW){
+       // Leave room for the hair above the skull and a 12 px gap. A fixed fraction
+       // of the viewport would let the tip rest on the guide's hair.
+       const ceiling=Math.max(.19,154/screenH);
+       const above=value.walkGuideTop-(value.walkGuideBottom-value.walkGuideTop)*.11-12/screenH;
+       if(y>above&&y<value.walkGuideBottom+44/screenH){
+         if(above>=ceiling)y=above;
+         else{
+           const away=friend+side*(value.walkGuideWidth+25/screenW);
+           if(away>.075&&away<.925)x=away;
+           else y=Math.min(.82,value.walkGuideBottom+51/screenH);
+         }
+       }
+     }
+     if(!low&&value.promenade&&Math.abs(bearing)<56&&value.walkHeadY>0){
+       // The close-up may leave no headroom for the pin. Reserve the
+       // child's silhouette even on a narrow display at full camera lead.
+       const margin=(footY-value.walkHeadY)*.145*screenH+24;
+       if(y>value.walkHeadY-.016&&Math.abs(x-footX)*screenW<margin){
+         const edge=footX+side*margin/screenW;
+         x=edge>.069&&edge<.931?edge:Math.max(.075,Math.min(.925,footX-side*margin/screenW));
+       }
+     }
+     // At a known berth the cast button occupies the space below the shoes.
+     // Keep the chevrons and dial visible even when the pin cannot fit there.
+     if(value.nearFishing&&low&&Math.abs(x-.5)<.26&&y*screenH>screenH-84){
+       // Leave one full hit area between the pin and the yellow cast button.
+       const left=footX>.5?.16:.84;
+       x=beyond?left:x;
+       y=Math.min(y,1-(x>.70?103:78)/screenH);
+       if(Math.abs(x-footX)<.14||y<=footY+.052)firstStep.hidden=true;
      }
      const teaching=teachWalk&&(walkedRegion!==value.region&&!value.landed||ui.pad.dataset.guide==='pin');
      const targetX=low?footX:footX+sx*.096;
      const lessonLimit=teaching?.585:.90;
      tip.style.left=Math.max(.08,Math.min(lessonLimit,targetX))*100+'%';
-     tip.style.top=Math.min(.81,footY+(beyond?.061:.080))*100+'%';
+     tip.style.top=Math.min(.81,value.canPrepare?1-94/screenH:1,footY+(beyond?.061:.080))*100+'%';
      tip.style.transform='translate(-50%,-50%) rotate('+bearing+'deg)';
    }else if(value.walkPortrait&&Math.abs(x-footX)<.36){
      const clearance=28/Math.max(320,window.innerHeight||640);
@@ -418,8 +465,11 @@ window.FishingTelemetry=value=>{
   $('night-look').hidden=!(value.region===0&&value.phase==='Waiting'&&!value.paused);
   $('night-back').hidden=!value.nightLook;
   const watch=value.region===0&&['Waiting','Nibble'].includes(value.phase);
-  const walkHint=portWalk&&value.nearFishing&&value.walking?'指を はなすと 釣れるよ！':
-   showRoute&&value.pathBlocked?direction+'に 動かしてみよう':
+  const walkHint=showRoute&&value.pathBlocked?direction+'に 動かしてみよう':
+   showRoute&&value.seekingMark?'つぎの目印へ　'+direction+'に スライド':
+   portWalk&&value.nearFishing&&value.walking?'指を はなすと 釣れるよ！':
+   portWalk&&value.justFound&&value.canPrepare?(value.region===7?'ついた！ 足もとにおろそう':'ついた！ まわりを見てね'):
+   showRoute&&!value.landed&&!value.walking?direction+'に すべらせて そのまま！':
    showRoute?'魚の目印へ　'+direction+'に スライド':'';
  const hint=walkHint||(value.phase==='Miss'?value.hint:value.returnedFromClosed?'前のつり場の魚を 記録したよ':value.nightLook?'閉場後の夜景。つりは お休み':watch&&!value.waterAction?'ウキがしずむまで 見ていよう':value.promenade&&!value.nearFishing&&!value.pathBlocked?'魚の目印まで 歩こう':value.cityView?'臨港パークから見る みなとみらい':FishingRig.hint(value) ?? (needsBait?'このえさに合う魚がいないよ。「えさを かえる」をおそう':discovery?discovery.fact:value.phase==='Explore'&&!value.nearFishing?(value.pathBlocked?'魚のマークへ 回りこもう':value.walking?'道の魚をたどって 水辺へ':'指をすべらせて 歩こう'):value.phase==='Explore'&&value.nearFishing&&value.waterCue?value.waterCue:value.phase==='Aim'&&value.region===3?'あわの上流か 魚のかげをタップ':value.phase==='Aim'&&value.region===4?'波の輪を見て 群れのゆく先をタップ':value.phase==='Aim'&&[5,6].includes(value.region)?'船あとに 糸を流そう。魚のかげをタップ':value.phase==='Aim'?(value.scout?'返した魚が群れを見つけた！ 魚のかげをタップ':value.plan?(FishingOutfit.entry(value.plan,value)?.name||'魚')+'のかげを タップ！':'魚のかげを タップして なげよう'):value.phase==='Preparing'?(value.lesson||'えさを どの深さに する？'):value.hint));
  const speaking=!value.paused&&(watch||value.promenade||[0,7].includes(value.region)&&value.phase==='Explore'&&!!value.canPrepare||['Preparing','Aim','Miss','Landing','Measuring','AfterCatch'].includes(value.phase)||value.phase==='Waiting'&&!!value.waterAction);
@@ -438,7 +488,7 @@ window.FishingTelemetry=value=>{
  ui.primary.hidden=needsBait||targetInView||value.catchReady||['Landing','Measuring','Catch'].includes(value.phase)||(value.phase==='Explore'&&!value.nearFishing);$('catch').hidden=!value.catchReady;
  if(value.region!==undefined)drawShoreStops(value);
  if(value.region!==undefined&&value.region!==drawnRegion&&shoreNames[value.region]){
-   drawnRegion=value.region;$('shore-drawing').setAttribute('href','water-maps.svg?v=086#water-'+drawnRegion);
+   drawnRegion=value.region;$('shore-drawing').setAttribute('href','water-maps.svg?v=087#water-'+drawnRegion);
    setText($('shore-caption'),shoreNames[drawnRegion]+'（地形の略図）');
  }
  const region=value.regions?.[value.region]?.name||'東京湾';
@@ -450,7 +500,7 @@ window.FishingTelemetry=value=>{
  shell.setAttribute('data-landing-left',String(value.landingLeft??-1));shell.setAttribute('data-landing-right',String(value.landingRight??-1));
  shell.setAttribute('data-board-left',String(value.boardLeft??-1));shell.setAttribute('data-board-right',String(value.boardRight??-1));shell.setAttribute('data-fish-span',String(value.fishSpan??-1));shell.setAttribute('data-board-gap',String(value.boardGap??-1));shell.setAttribute('data-board-tail',String(value.boardTail??-1));
  if(value.phase==='Explore'&&value.plan)place=(FishingOutfit.entry(value.plan,value)?.name||'魚')+'をさがす';
- if(value.region===0&&!value.plan&&!value.nearFishing&&value.phase==='Explore')place='本牧海づり施設';
+ if(value.region===0&&!value.plan&&!value.nearFishing&&!value.seekingMark&&value.phase==='Explore')place='本牧海づり施設';
   else if(value.phase==='Explore')place+=' · 発見 '+[0,1,2].filter(i=>(value.foundMask||0)&(1<<((value.region||0)*3+i))).length+'/3';
  setText($('place'),value.returnedFromClosed?'本牧海づり施設':place);
  setText(ui.menu,!ui.drawer.hidden?'とじる':['Catch','AfterCatch','TripEnd'].includes(value.phase)&&value.selectedCatchId?'魚ずかん':value.phase==='Explore'?'行き先':'手帳');
@@ -623,7 +673,7 @@ function renderDensity(light){
   const desired=light?Math.min(window.devicePixelRatio||1,1.5):2;
   return Math.min(desired,Math.sqrt((light?750000:1050000)/area));
 }
-const config={dataUrl:'Build/Fishing-20261231-225839.data',frameworkUrl:'Build/Fishing-20261231-225839.framework.js',codeUrl:'Build/Fishing-20261231-225839.wasm',streamingAssetsUrl:'StreamingAssets',companyName:'Hmx12Personal',productName:'BokuNoTsuriTabiMobile',productVersion:'0.86',devicePixelRatio:renderDensity(false),matchWebGLToCanvasSize:true,autoSyncPersistentDataPath:true,showBanner:(message,type)=>{if(type==='error'){$('hint').textContent='起動できませんでした';$('warning').hidden=false;$('warning').textContent=message;ui.primary.disabled=true;}}};
+const config={dataUrl:'Build/Fishing-20270101-010934.data',frameworkUrl:'Build/Fishing-20270101-010934.framework.js',codeUrl:'Build/Fishing-20270101-010934.wasm',streamingAssetsUrl:'StreamingAssets',companyName:'Hmx12Personal',productName:'BokuNoTsuriTabiMobile',productVersion:'0.87',devicePixelRatio:renderDensity(false),matchWebGLToCanvasSize:true,autoSyncPersistentDataPath:true,showBanner:(message,type)=>{if(type==='error'){$('hint').textContent='起動できませんでした';$('warning').hidden=false;$('warning').textContent=message;ui.primary.disabled=true;}}};
 $('handbook-version').textContent='v'+config.productVersion;
 function showReconnect(){
   setText($('hint'),'読みこみが とぎれたよ');
@@ -638,7 +688,7 @@ function startPlayer(){
   });
   restoreProfileSettings();
   attachAudio();
-  const loader=document.createElement('script');loader.src='Build/Fishing-20261231-225839.loader.js';loader.onerror=showReconnect;
+  const loader=document.createElement('script');loader.src='Build/Fishing-20270101-010934.loader.js';loader.onerror=showReconnect;
   loader.onload=()=>createUnityInstance(ui.canvas,config,p=>{$('hint').textContent=`水辺を準備 ${Math.round(p*100)}%`;}).then(instance=>{engine=instance;soundReady=true;
  if(restoreMuted && initialEngineSound)instance.SendMessage('FishingMobileGame','ToggleSound');
  $('night-look').onclick=()=>{if(report?.phase==='Waiting'&&!report.paused)engine.SendMessage('FishingMobileGame','ShowHarbourLights');};
@@ -674,7 +724,7 @@ else{
   setText($('hint'),'水辺に つなぎなおしているよ');
   const reloadPart=([name,ready])=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src=name+'?v=086&retry=1';
+    script.src=name+'?v=087&retry=1';
     script.onload=()=>ready()?resolve():reject();
     script.onerror=reject;document.body.appendChild(script);
   });

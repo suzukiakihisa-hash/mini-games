@@ -223,7 +223,7 @@ button{font-weight:650}
 .ruler-track #best-mark{position:absolute;top:2px;left:var(--previous);height:11px;border-left:2px dashed #475f72;transform:translateX(-1px)}
 #shell[data-phase=Intro] #primary{right:50%;transform:translateX(50%);width:min(78%,280px);bottom:calc(var(--bottom) + 9%);font-size:18px}
 #shell[data-phase=Intro] #place{display:block;font-size:14px;letter-spacing:.12em}
-#shell[data-phase=Intro] #view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0a416894 0%,#0c446e59 18%,transparent 34%,transparent 67%,#052342d9 94%),url('cover.jpg?v=086') 85% center/cover no-repeat}
+#shell[data-phase=Intro] #view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0a416894 0%,#0c446e59 18%,transparent 34%,transparent 67%,#052342d9 94%),url('cover.jpg?v=087') 85% center/cover no-repeat}
 #shell[data-phase=Intro] #trip-heading{paint-order:stroke fill;-webkit-text-stroke:.125em #103963}
 #shell[data-phase=Intro] #hint-row{display:flex;justify-content:center}
 #shell[data-phase=Intro] #heading h1 small{display:block;margin-top:4px;opacity:.85}
@@ -344,7 +344,7 @@ button{font-weight:650}
 #outing-balance{color:#765019;margin:0 0 7px}
 #drawer #outing-board button{display:grid;gap:3px;width:100%;min-height:60px;margin:5px 0;padding:8px 12px;text-align:left;border:1px solid #9ab9ad;background:#f4f9ed;color:#183f41}
 #drawer #outing-board button{grid-template-columns:68px minmax(0,1fr);column-gap:9px}
-#outing-board button .outing-fish{width:68px;height:35px;grid-column:1;grid-row:1 / span 3;align-self:center;background:url(outing-fish.png?v=086) 0 0 / 68px auto no-repeat}
+#outing-board button .outing-fish{width:68px;height:35px;grid-column:1;grid-row:1 / span 3;align-self:center;background:url(outing-fish.png?v=087) 0 0 / 68px auto no-repeat}
 #outing-board button strong,#outing-board button span,#outing-board button small{grid-column:2}
 #outing-board button strong{font-size:16px}#outing-board button span{font-size:12px;color:#45615b}
 #outing-board button small{font-size:13px;font-weight:700;color:#785119}

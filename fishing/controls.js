@@ -302,7 +302,7 @@ globalThis.FishingControls = {
         if(event.detail===0&&started&&!locked()&&state.phase==='Aim')send('CastAtSchool');
       });
     }
-    function page(index){ui.tabs?.forEach((b,j)=>b.setAttribute('aria-selected',String(index===j)));ui.pages?.forEach((p,j)=>p.hidden=index!==j);ui.drawer.scrollTop=0;}
+    function page(index,chooseFish=false){ui.drawer.dataset.chooseFish=String(chooseFish);ui.tabs?.forEach((b,j)=>b.setAttribute('aria-selected',String(index===j)));ui.pages?.forEach((p,j)=>p.hidden=index!==j);ui.drawer.scrollTop=0;}
     on(ui.menu,'click',()=>{if(!started||background)return;release();menu=!menu;ui.drawer.hidden=!menu;const catchBook=menu&&['Catch','AfterCatch','TripEnd'].includes(state?.phase)&&!!state?.selectedCatchId;if(catchBook)page(1);else if(menu&&state?.phase==='Explore'&&state?.manualWalking)page(2);send(menu?(catchBook?'OpenCatchBook':'OpenMenu'):'CloseMenu');ui.menu.setAttribute('aria-expanded',String(menu));sync();});
     if(ui.autoReel){
       // Some touch browsers suppress the click after a flick. Accept a fresh
@@ -349,7 +349,7 @@ globalThis.FishingControls = {
     for(const [index,button] of (ui.depths||[]).entries())on(button,'click',()=>{if(!locked()&&state.phase==='Preparing')send('SelectDepth',String(2+index*2));});
     if(ui.nextQuest)on(ui.nextQuest,'click',()=>{
       if(locked()||state.phase!=='AfterCatch')return;
-      release();menu=true;ui.drawer.hidden=false;page(3);ui.menu.setAttribute('aria-expanded','true');send('OpenMenu');sync();
+      release();menu=true;ui.drawer.hidden=false;page(3,true);ui.menu.setAttribute('aria-expanded','true');send('OpenMenu');sync();
     });
     function bookAction(event, attribute, command){
       const button=event.target.closest('button['+attribute+']');
@@ -409,16 +409,30 @@ globalThis.FishingControls = {
     function moveAt(event){
       if(!moveOrigin||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
       let x=event.clientX-moveOrigin.x,y=moveOrigin.y-event.clientY;
-      // Do not require a child to retrace a long drag beyond the stick
-      // before a reversal counts. Keep the neutral zone at the pad centre.
-      const reach=Math.hypot(x,y);
-      if(moveOrigin.onPad&&reach>54){
-        moveOrigin.x+=x*(1-44/reach);moveOrigin.y-=y*(1-44/reach);
-        x*=44/reach;y*=44/reach;
-      }
-      if(moveOrigin.onPad&&Math.hypot(event.clientX-moveOrigin.px,event.clientY-moveOrigin.py)<12){
-        moveOrigin.x=moveOrigin.px;moveOrigin.y=moveOrigin.py;
-        x=event.clientX-moveOrigin.x;y=moveOrigin.y-event.clientY;
+      if(moveOrigin.onPad){
+        const dx=event.clientX-moveOrigin.px,dy=moveOrigin.py-event.clientY;
+        const radius=Math.hypot(dx,dy),reach=Math.hypot(x,y);
+        const ox=moveOrigin.x-moveOrigin.px,oy=moveOrigin.py-moveOrigin.y;
+        const shift=Math.hypot(ox,oy);
+        // Beyond the stick the thumb can reverse without retracing its full drag.
+        // Back on the stick, a sideways turn must follow the painted centre.
+        if(radius<=54&&shift>0){
+          const sideways=Math.abs(dx*oy-dy*ox)/shift;
+          if(radius<=12||dx*ox+dy*oy<=0||sideways>12){
+            moveOrigin.x=moveOrigin.px;moveOrigin.y=moveOrigin.py;
+            moveOrigin.braking=radius<=12;
+            x=dx;y=dy;
+          }else{
+            // Ease a straight return to rest instead of briefly walking back out.
+            const brake=Math.min(1,(radius-12)/28)*Math.min(1,44/Math.max(1,reach));
+            x*=brake;y*=brake;
+          }
+        }else if(reach>54){
+          moveOrigin.x+=x*(1-44/reach);moveOrigin.y-=y*(1-44/reach);
+          x*=44/reach;y*=44/reach;
+        }
+        if(radius>12)moveOrigin.braking=false;
+        if(moveOrigin.braking)x=y=0;
       }
       const speed=Math.min(1,Math.max(0,(Math.hypot(x,y)-6)/38));
       const pad=ui.pad;
@@ -454,7 +468,7 @@ globalThis.FishingControls = {
           const px=pad?.left+pad?.width/2,py=pad?.top+pad?.height/2;
           // A tap on the destination teaches the stick without stealing a drag.
           const pin=document.getElementById?.('first-step');
-          if(pin && !pin.hidden && !state.nearFishing && pad?.width>0){
+          if(pin && !pin.hidden && (!state.nearFishing||state.seekingMark) && pad?.width>0){
             const b=pin.getBoundingClientRect();
             if(Math.hypot(event.clientX-b.left-b.width/2,event.clientY-b.top-b.height/2)<40){
               ui.pad.dataset.guide='pin';
@@ -466,7 +480,25 @@ globalThis.FishingControls = {
           target.setPointerCapture?.(movePointer);
           moveAt(event);
         });
-        on(target,'pointermove',event=>{if(target!==moveTarget||event.pointerId!==movePointer||locked())return;event.preventDefault();moveAt(event);});
+        on(target,'pointermove',event=>{
+          if(target!==moveTarget||event.pointerId!==movePointer||locked())return;
+          event.preventDefault();
+          // While a browser bar moves, keep a held direction until the next
+          // touch movement. Then steer around the stick's new visible centre.
+          if(moveOrigin.padResized){
+            moveOrigin.padResized=false;
+            const pad=ui.pad?.getBoundingClientRect?.();
+            if(pad?.width>0&&pad.height>0){
+              const px=pad.left+pad.width/2,py=pad.top+pad.height/2;
+              if(Math.hypot(px-moveOrigin.px,py-moveOrigin.py)>1){
+                Object.assign(moveOrigin,{px,py,x:px,y:py,braking:false});
+              }
+            }
+            const rect=target.getBoundingClientRect();
+            if(rect.width>0&&rect.height>0){moveOrigin.width=rect.width;moveOrigin.height=rect.height;}
+          }
+          moveAt(event);
+        });
         for(const name of ['pointerup','pointercancel','lostpointercapture'])on(target,name,event=>{if(target===moveTarget&&event.pointerId===movePointer)stopMove();});
       }
       const directionKeys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'];
@@ -490,6 +522,7 @@ globalThis.FishingControls = {
     // the active touch. A lost pointer, pause or rotation still stops it.
     function viewportChanged(){
       if(movePointer===null||!moveOrigin?.viewportWidth||window.innerWidth!==moveOrigin.viewportWidth)release();
+      else if(moveOrigin.onPad)moveOrigin.padResized=true;
     }
     on(window,'resize',viewportChanged);on(window,'orientationchange',release);
     return {release,viewportChanged,update(value){
